@@ -1,36 +1,17 @@
-/* Generates public/resume.pdf from src/data/resume, the same data source the
- * on-site /resume page renders. Keeps the download and the page in sync.
- *
- * Layout intentionally mirrors the older hand-made resume: a two-column
- * "table" (left label column, right content column, full-width rules between
- * rows), set in Lato (body) and Raleway Bold (headings/labels). @fontsource
- * only ships woff2, so those are decompressed to raw TTF via wawoff2 at
- * generation time rather than committing binary font files to the repo.
+/* Generates public/resume.pdf from src/data/resume (assembleResume()), the
+ * same data the /resume page renders. The PDF is fitted to one page by
+ * dropping lower-priority content from a copy; the website always shows the
+ * full data. Set in Lato + Raleway Bold, decompressed from @fontsource woff2.
  */
 const fs = require('fs');
 const path = require('path');
-
-require('@babel/register')({
-  presets: ['@babel/preset-env'],
-  only: [path.resolve(__dirname, '..', 'src')],
-});
-
 const PDFDocument = require('pdfkit');
 const wawoff2 = require('wawoff2');
-const assembleResume = require('../src/data/resume').default;
 
 const OUTPUT_PATH = path.join(__dirname, '..', 'public', 'resume.pdf');
-const MARGIN = 44;
-const LABEL_WIDTH = 92;
-const COL_GAP = 14;
-
-const COLOR = {
-  text: '#17181a',
-  muted: '#5a5f63',
-  rule: '#1a1a1a',
-  link: '#1155cc',
-};
-
+const MARGIN = 42;
+const GAP = 22;
+const COLOR = { text: '#182632', muted: '#53616b', accent: '#275c68', rule: '#b6c6cc' };
 const FONT_FILES = {
   Lato: 'node_modules/@fontsource/lato/files/lato-latin-400-normal.woff2',
   'Lato-Bold': 'node_modules/@fontsource/lato/files/lato-latin-700-normal.woff2',
@@ -38,340 +19,242 @@ const FONT_FILES = {
 };
 
 // wawoff2's decompress() is backed by a shared WASM module that isn't
-// reentrant — decompressing multiple fonts concurrently (e.g. via
-// Promise.all) corrupts the output. Must stay sequential.
+// reentrant — decompressing fonts concurrently (e.g. Promise.all) corrupts
+// the output. Must stay sequential.
 const loadFonts = async () => {
   const fonts = {};
-  for (const [name, relPath] of Object.entries(FONT_FILES)) {
-    const woff2Buffer = fs.readFileSync(path.join(__dirname, '..', relPath));
-    const ttf = await wawoff2.decompress(woff2Buffer);
-    fonts[name] = Buffer.from(ttf);
+  for (const [name, filename] of Object.entries(FONT_FILES)) {
+    const compressed = fs.readFileSync(path.resolve(__dirname, '..', filename));
+    fonts[name] = Buffer.from(await wawoff2.decompress(compressed));
   }
   return fonts;
 };
 
-const contentWidth = (doc) => doc.page.width - doc.page.margins.left - doc.page.margins.right;
+const contentWidth = (doc) => doc.page.width - MARGIN * 2;
+const bulletText = (bullet) => typeof bullet === 'string' ? bullet : bullet.text;
+const bulletPriority = (bullet) => typeof bullet === 'string' ? 2 : bullet.priority ?? 2;
+const entryBullets = (entry) => [...(entry.bullets || []), ...(entry.groups || []).flatMap((group) => group.bullets || [])];
 
-const resetX = (doc) => {
-  doc.x = doc.page.margins.left;
+const textHeight = (doc, text, width, size = 10.5, font = 'Lato') =>
+  doc.font(font).fontSize(size).heightOfString(text, { width, lineGap: 0.8 });
+
+const writeText = (doc, text, left, top, width, size = 10.5, font = 'Lato', color = COLOR.text, options = {}) => {
+  doc.font(font).fontSize(size).fillColor(color).text(text, left, top, { width, lineGap: 0.8, ...options });
+  return doc.y;
 };
 
-const currentPageIndex = (doc) => {
-  const range = doc.bufferedPageRange();
-  return range.start + range.count - 1;
+const ensureRoom = (doc, height) => {
+  if (doc.y + height > doc.page.height - doc.page.margins.bottom && doc.y > doc.page.margins.top) doc.addPage();
 };
 
-const drawRule = (doc) => {
-  const left = doc.page.margins.left;
-  const right = doc.page.width - doc.page.margins.right;
-  doc.moveTo(left, doc.y).lineTo(right, doc.y).lineWidth(1).strokeColor(COLOR.rule).stroke();
+const section = (doc, label, left = MARGIN, width = contentWidth(doc)) => {
+  ensureRoom(doc, 55);
+  writeText(doc, label.toUpperCase(), left, doc.y, width, 10, 'Lato-Bold', COLOR.accent);
+  doc.moveTo(left, doc.y + 3).lineTo(left + width, doc.y + 3).lineWidth(0.7).strokeColor(COLOR.rule).stroke();
+  doc.y += 7;
 };
 
-// Item title (bold, left) and meta/dates (italic, right) on one line, matching
-// .resume-item__top on the web page.
-const itemHeader = (doc, title, meta) => {
-  const left = doc.page.margins.left;
+// Title on the left, meta (dates) right-aligned on the same line. Measured
+// and ensureRoom()'d first so the pair never straddles a page break.
+const headerRow = (doc, title, meta, { size, color = COLOR.text, link, after = 3 }) => {
   const width = contentWidth(doc);
-  const y = doc.y;
-  const startPage = doc.page;
-
-  doc.font('Lato-Bold').fontSize(10).fillColor(COLOR.text).text(title, left, y, { width: width * 0.78 });
-  const afterTitleY = doc.y;
-  // If the title alone triggered a page break, `y`/`left` are stale — they
-  // describe a position on the page we just left. Right-aligning meta against
-  // them would place it at that same (now-meaningless) coordinate on the new
-  // page, which can itself overflow and silently spawn another page. Fall
-  // back to stacking meta on its own line instead of chasing the old y.
-  if (meta) {
-    if (doc.page === startPage) {
-      doc.font('Lato').fontSize(8.5).fillColor(COLOR.muted).text(meta, left, y, { width, align: 'right' });
-      doc.y = Math.max(afterTitleY, doc.y);
-    } else {
-      resetX(doc);
-      doc.font('Lato').fontSize(8.5).fillColor(COLOR.muted).text(meta);
-    }
-  } else {
-    doc.y = afterTitleY;
-  }
-
-  resetX(doc);
-  doc.fillColor(COLOR.text);
-  doc.moveDown(0.15);
+  const metaWidth = meta ? Math.min(width * 0.38, doc.font('Lato').fontSize(9.2).widthOfString(meta) + 2) : 0;
+  const titleWidth = width - (metaWidth ? metaWidth + 14 : 0);
+  const titleHeight = textHeight(doc, title, titleWidth, size, 'Lato-Bold');
+  const metaHeight = meta ? textHeight(doc, meta, metaWidth, 9.2) : 0;
+  const height = Math.max(titleHeight, metaHeight);
+  ensureRoom(doc, height + 35);
+  const top = doc.y;
+  writeText(doc, title, MARGIN, top, titleWidth, size, 'Lato-Bold', color, { link });
+  if (meta) writeText(doc, meta, MARGIN + width - metaWidth, top + (size - 9.2) * 0.6, metaWidth, 9.2, 'Lato', COLOR.muted, { align: 'right' });
+  doc.y = top + height + after;
 };
 
-// A bullet is either a plain string (priority 2) or { text, priority }.
-// Priority 1 = always keep; higher numbers are dropped first when the
-// resume overflows one page. See fitToOnePage.
-const bulletText = (bullet) => (typeof bullet === 'string' ? bullet : bullet.text);
-const bulletPriority = (bullet) => (typeof bullet === 'string' ? 2 : bullet.priority ?? 2);
+const itemHeader = (doc, entry) =>
+  headerRow(doc, entry.title, entry.meta, { size: 11, color: entry.link ? COLOR.accent : COLOR.text, link: entry.link });
 
-const bulletLine = (doc, bullet) => {
+const bulletLine = (doc, bullet, left = MARGIN, width = contentWidth(doc), size = 10.5) => {
   const text = bulletText(bullet);
-  const left = doc.page.margins.left;
-  const indent = 11;
-  const width = contentWidth(doc);
-  const y = doc.y;
-
-  doc.font('Lato').fontSize(9).fillColor(COLOR.text);
-  doc.text('•', left, y, { width: indent });
-  doc.text(text, left + indent, y, { width: width - indent, lineGap: 1 });
-  resetX(doc);
-  doc.moveDown(0.18);
+  ensureRoom(doc, textHeight(doc, text, width - 12, size));
+  const top = doc.y;
+  writeText(doc, '\u2022', left, top, 8, size);
+  writeText(doc, text, left + 12, top, width - 12, size);
+  doc.y += 2.5;
 };
 
-const paragraph = (doc, text) => {
-  resetX(doc);
-  doc.font('Lato').fontSize(9.5).fillColor(COLOR.text).text(text, { width: contentWidth(doc), lineGap: 1.5 });
-};
-
-const groupLabel = (doc, text) => {
-  resetX(doc);
-  doc.font('Lato-Bold').fontSize(9).fillColor(COLOR.text).text(text);
-  doc.moveDown(0.08);
-};
-
-// Closing a `continued` chain with a dummy empty-string call doesn't reliably
-// advance doc.y to below the line — the fix is to make the *real* last
-// segment the one that carries continued:false.
-const contactBlock = (doc, profile) => {
-  doc.font('Raleway-Bold').fontSize(9.5).fillColor(COLOR.text).text('Contact:');
-  doc.moveDown(0.2);
-  resetX(doc);
-  doc.fontSize(9);
-
-  const segment = (text, { continued, color = COLOR.text, link, underline } = {}) => {
-    doc.font('Lato').fillColor(color).text(text, { continued, link, underline });
-  };
-
-  const parts = [
-    { label: profile.phone.label },
-    { label: profile.email.label, href: profile.email.href },
-    { label: profile.linkedin.label, href: profile.linkedin.href },
-    profile.website ? { label: profile.website.label, href: profile.website.href } : null,
-  ].filter(Boolean);
-
-  parts.forEach((part, index) => {
-    const last = index === parts.length - 1;
-    if (part.href) {
-      segment(part.label, { continued: !last, color: COLOR.link, link: part.href, underline: true });
-    } else {
-      segment(part.label, { continued: !last });
-    }
-    if (!last) segment('  |  ', { continued: true, color: COLOR.muted });
-  });
-
-  doc.fillColor(COLOR.text);
-};
-
-const skillsBlock = (doc, skills) => {
-  skills.forEach((skill, index) => {
-    resetX(doc);
-    doc.font('Lato-Bold').fontSize(9).fillColor(COLOR.text).text(`${skill.label}: `, { continued: true });
-    doc.font('Lato').fillColor(COLOR.text).text(skill.value);
-    if (index < skills.length - 1) doc.moveDown(0.15);
-  });
-};
-
-const renderExperience = (doc, entries) => {
+const renderEntries = (doc, entries) => {
   entries.forEach((entry, index) => {
-    itemHeader(doc, entry.title, entry.meta);
-    if (entry.groups) {
-      entry.groups.forEach((group, groupIndex) => {
-        groupLabel(doc, group.label);
-        group.bullets.forEach((bullet) => bulletLine(doc, bullet));
-        if (groupIndex < entry.groups.length - 1) doc.moveDown(0.15);
-      });
-    } else {
-      (entry.bullets || []).forEach((bullet) => bulletLine(doc, bullet));
-    }
-    if (index < entries.length - 1) doc.moveDown(0.3);
-  });
-};
-
-const renderSimpleItems = (doc, entries) => {
-  entries.forEach((entry, index) => {
-    itemHeader(doc, entry.title, entry.meta);
+    if (index) doc.y += 5;
+    itemHeader(doc, entry);
     (entry.bullets || []).forEach((bullet) => bulletLine(doc, bullet));
-    if (index < entries.length - 1) doc.moveDown(0.25);
-  });
-};
-
-// If a row starts with barely any room left on the page, writing its label
-// at that near-bottom y can itself overflow and silently spawn an orphan
-// page just for the label. Starting the row fresh avoids that entirely.
-// The threshold is per row: a one-line Certifications row needs far less
-// runway than Experience, and a fixed 90pt was pushing short rows onto a
-// nearly-empty second page.
-const MIN_ROW_START_ROOM = 40;
-
-const ensureRoom = (doc, minHeight = MIN_ROW_START_ROOM) => {
-  const maxY = doc.page.height - doc.page.margins.bottom;
-  if (doc.y + minHeight > maxY) {
-    doc.addPage();
-  }
-};
-
-// Renders one two-column "table row": a bold label in the fixed-width left
-// column, and arbitrary flowing content in the right column, closed with a
-// full-width rule. The right column can span multiple pages (long Experience
-// entries do); a 'pageAdded' listener keeps every continuation page's left
-// margin pinned to the right column so wrapped content never bleeds under the
-// label column. The label itself is placed on whichever page the row started
-// on — it isn't repeated if content continues onto later pages, matching how
-// the original template handles overflow.
-const renderTableRow = (doc, label, renderContent, { labelFontSize = 10.5, minRoom } = {}) => {
-  ensureRoom(doc, minRoom);
-
-  const pageLeft = doc.page.margins.left;
-  const rightLeft = pageLeft + LABEL_WIDTH + COL_GAP;
-  const startY = doc.y;
-  const startPageIndex = currentPageIndex(doc);
-
-  const onPageAdded = () => {
-    doc.page.margins.left = rightLeft;
-    doc.x = rightLeft;
-  };
-  doc.on('pageAdded', onPageAdded);
-  doc.page.margins.left = rightLeft;
-  doc.x = rightLeft;
-  renderContent();
-  doc.removeListener('pageAdded', onPageAdded);
-
-  const contentBottomY = doc.y;
-  const endPageIndex = currentPageIndex(doc);
-
-  doc.switchToPage(startPageIndex);
-  doc.page.margins.left = pageLeft;
-  doc.font('Raleway-Bold').fontSize(labelFontSize).fillColor(COLOR.text).text(label, pageLeft, startY, { width: LABEL_WIDTH });
-  const labelBottomY = doc.y;
-
-  doc.switchToPage(endPageIndex);
-  doc.page.margins.left = pageLeft;
-  doc.x = pageLeft;
-  // Only compare label/content bottoms when they landed on the same page —
-  // doc.y is page-relative, so comparing across pages is meaningless.
-  doc.y = startPageIndex === endPageIndex ? Math.max(contentBottomY, labelBottomY) : contentBottomY;
-  doc.moveDown(0.2);
-  drawRule(doc);
-  doc.moveDown(0.25);
-};
-
-const addPageNumbers = (doc) => {
-  const range = doc.bufferedPageRange();
-  if (range.count < 2) return;
-  const bottomMargin = doc.page.margins.bottom;
-  for (let i = range.start; i < range.start + range.count; i += 1) {
-    doc.switchToPage(i);
-    const savedLeft = doc.page.margins.left;
-    doc.page.margins.left = MARGIN;
-    doc.page.margins.bottom = 0;
-    doc
-      .font('Lato')
-      .fontSize(8)
-      .fillColor(COLOR.muted)
-      .text(`Page ${i + 1} of ${range.count}`, MARGIN, doc.page.height - bottomMargin + 16, {
-        width: doc.page.width - MARGIN * 2,
-        align: 'center',
-        lineBreak: false,
-      });
-    doc.page.margins.bottom = bottomMargin;
-    doc.page.margins.left = savedLeft;
-  }
-};
-
-// Every bullet list in the resume, in document order, so the fit loop can
-// find and remove the lowest-priority bullet from wherever it lives.
-const bulletLists = (resume) => {
-  const lists = [];
-  resume.experience.forEach((entry) => {
-    if (entry.groups) entry.groups.forEach((group) => lists.push(group.bullets));
-    else if (entry.bullets) lists.push(entry.bullets);
-  });
-  resume.projects.forEach((project) => lists.push(project.bullets));
-  resume.education.forEach((entry) => {
-    if (entry.bullets) lists.push(entry.bullets);
-  });
-  return lists;
-};
-
-// Removes the single most droppable bullet: highest priority number, and
-// among ties the one furthest down the page. Returns the removed bullet, or
-// null when only priority-1 bullets remain.
-const dropLowestPriority = (resume) => {
-  let target = null;
-  bulletLists(resume).forEach((list) => {
-    list.forEach((bullet, index) => {
-      const priority = bulletPriority(bullet);
-      if (priority <= 1) return;
-      if (!target || priority >= target.priority) target = { list, index, priority };
+    (entry.groups || []).filter((group) => group.bullets?.length).forEach((group, groupIndex) => {
+      if (groupIndex) doc.y += 2;
+      headerRow(doc, group.label, group.meta, { size: 10, color: COLOR.muted, after: 2 });
+      group.bullets.forEach((bullet) => bulletLine(doc, bullet));
     });
   });
-  if (!target) return null;
-  return target.list.splice(target.index, 1)[0];
+};
+
+const contactBlock = (doc, profile) => {
+  const parts = [profile.phone, profile.email, profile.linkedin, profile.website].filter(Boolean);
+  doc.font('Lato').fontSize(9.4);
+  parts.forEach((part, index) => {
+    doc.fillColor(COLOR.muted).text(part.label, { continued: index < parts.length - 1, link: part.href });
+    if (index < parts.length - 1) doc.text('  |  ', { continued: true, link: null });
+  });
+};
+
+const renderSkills = (doc, skills) => {
+  const width = (contentWidth(doc) - GAP) / 2;
+  const middle = Math.ceil(skills.length / 2);
+  const columns = [skills.slice(0, middle), skills.slice(middle)];
+  const heights = columns.map((column) => column.reduce((height, skill) => height + textHeight(doc, `${skill.label}: ${skill.value}`, width, 9.5) + 4, 0));
+  const height = Math.max(...heights);
+  ensureRoom(doc, height + 32);
+  section(doc, 'Skills');
+  const top = doc.y;
+  columns.forEach((column, index) => {
+    doc.y = top;
+    column.forEach((skill) => {
+      writeText(doc, `${skill.label}: ${skill.value}`, MARGIN + index * (width + GAP), doc.y, width, 9.5);
+      doc.y += 4;
+    });
+  });
+  doc.y = top + height;
+};
+
+const credentialHeight = (doc, entries, width) => entries.reduce((height, entry) => height
+  + textHeight(doc, entry.title, width, 10, 'Lato-Bold')
+  + (entry.meta ? textHeight(doc, entry.meta, width, 9.4) + 3 : 0)
+  + entryBullets(entry).reduce((total, bullet) => total + textHeight(doc, bulletText(bullet), width - 12, 9.5) + 4, 0)
+  + 7, 0);
+
+const renderCredentials = (doc, resume) => {
+  const columns = [
+    { label: 'Education', entries: resume.education, left: MARGIN, width: 294 },
+    { label: 'Certifications', entries: resume.certifications, left: MARGIN + 294 + GAP, width: contentWidth(doc) - 294 - GAP },
+  ].filter((column) => column.entries.length);
+  if (!columns.length) return;
+  const height = Math.max(...columns.map((column) => credentialHeight(doc, column.entries, column.width))) + 27;
+  ensureRoom(doc, height);
+  const top = doc.y;
+  const bottoms = columns.map((column) => {
+    doc.y = top;
+    section(doc, column.label, column.left, column.width);
+    column.entries.forEach((entry) => {
+      writeText(doc, entry.title, column.left, doc.y, column.width, 10, 'Lato-Bold');
+      if (entry.meta) writeText(doc, entry.meta, column.left, doc.y + 3, column.width, 9.4, 'Lato', COLOR.muted);
+      entryBullets(entry).forEach((bullet) => bulletLine(doc, bullet, column.left, column.width, 9.5));
+      doc.y += 7;
+    });
+    return doc.y;
+  });
+  doc.y = Math.max(...bottoms);
 };
 
 const buildDoc = (resume, fonts) => {
   const doc = new PDFDocument({
     size: 'LETTER',
-    margins: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN },
+    margins: { top: 34, left: MARGIN, right: MARGIN, bottom: 35 },
     bufferPages: true,
     info: { Title: `${resume.profile.name} - Resume`, Author: resume.profile.name },
   });
   Object.entries(fonts).forEach(([name, buffer]) => doc.registerFont(name, buffer));
-
-  renderTableRow(doc, resume.profile.name, () => contactBlock(doc, resume.profile), { labelFontSize: 15 });
-  renderTableRow(doc, 'Summary', () => paragraph(doc, resume.summary));
-  renderTableRow(doc, 'Experience', () => renderExperience(doc, resume.experience), { minRoom: 90 });
-  if (resume.projects.length) {
-    renderTableRow(doc, 'Projects', () => renderSimpleItems(doc, resume.projects));
+  writeText(doc, resume.profile.name, MARGIN, doc.y, contentWidth(doc), 22, 'Raleway-Bold');
+  doc.y += 5;
+  doc.x = MARGIN;
+  contactBlock(doc, resume.profile);
+  doc.y += 10;
+  writeText(doc, resume.summary, MARGIN, doc.y, contentWidth(doc));
+  doc.y += 9;
+  if (resume.experience.length) {
+    section(doc, 'Experience');
+    renderEntries(doc, resume.experience);
+    doc.y += 6;
   }
-  renderTableRow(doc, 'Skills', () => skillsBlock(doc, resume.skills));
-  renderTableRow(doc, 'Education', () => renderSimpleItems(doc, resume.education));
-  renderTableRow(doc, 'Certifications', () => renderSimpleItems(doc, resume.certifications));
+  if (resume.projects.length) {
+    section(doc, 'Projects');
+    renderEntries(doc, resume.projects);
+    doc.y += 6;
+  }
+  if (resume.skills.length) renderSkills(doc, resume.skills);
+  doc.y += 6;
+  renderCredentials(doc, resume);
   return doc;
 };
 
-// Renders in memory and counts pages; drops the lowest-priority bullet and
-// re-renders until everything fits on one page or nothing droppable is left.
-const fitToOnePage = (resume, fonts) => {
+const dropLowestPriority = (resume) => {
+  let target;
+  const consider = (priority, remove) => {
+    if (priority > 1 && (!target || priority >= target.priority)) target = { priority, remove };
+  };
+  [resume.experience, resume.projects, resume.education, resume.certifications].forEach((entries) => {
+    entries.forEach((entry, entryIndex) => {
+      const lists = [entry.bullets, ...(entry.groups || []).map((group) => group.bullets)].filter(Boolean);
+      lists.forEach((list) => list.forEach((bullet, index) => {
+        consider(bulletPriority(bullet), () => bulletText(list.splice(index, 1)[0]));
+      }));
+      if (!entryBullets(entry).some((bullet) => bulletPriority(bullet) <= 1)) {
+        consider(entry.priority, () => entries.splice(entryIndex, 1)[0].title);
+      }
+    });
+  });
+  return target ? target.remove() : null;
+};
+
+const fitToOnePage = (source, fonts) => {
+  const resume = structuredClone(source);
   const dropped = [];
   for (;;) {
     const probe = buildDoc(resume, fonts);
     const pages = probe.bufferedPageRange().count;
+    probe.resume();
     probe.end();
-    if (pages <= 1) return dropped;
+    if (pages <= 1) return { resume, dropped, pages };
     const removed = dropLowestPriority(resume);
-    if (!removed) return dropped;
-    dropped.push(bulletText(removed));
+    if (removed === null) return { resume, dropped, pages };
+    dropped.push(removed);
+  }
+};
+
+const addPageNumbers = (doc) => {
+  const range = doc.bufferedPageRange();
+  if (range.count < 2) return;
+  for (let pageIndex = range.start; pageIndex < range.start + range.count; pageIndex += 1) {
+    doc.switchToPage(pageIndex);
+    const bottom = doc.page.margins.bottom;
+    doc.page.margins.bottom = 0;
+    writeText(doc, `Page ${pageIndex + 1} of ${range.count}`, MARGIN, doc.page.height - 23, contentWidth(doc), 8, 'Lato', COLOR.muted, { align: 'center', lineBreak: false });
+    doc.page.margins.bottom = bottom;
   }
 };
 
 const generate = async () => {
-  const resume = assembleResume();
+  require('@babel/register')({ presets: ['@babel/preset-env'], only: [path.resolve(__dirname, '..', 'src')] });
+  const assembleResume = require('../src/data/resume').default;
   const fonts = await loadFonts();
-
-  const dropped = fitToOnePage(resume, fonts);
+  const { resume, dropped, pages } = fitToOnePage(assembleResume(), fonts);
   dropped.forEach((text) => console.log(`generate-resume-pdf: dropped to fit one page: "${text}"`));
-
+  if (pages > 1) console.warn(`generate-resume-pdf: protected content requires ${pages} pages; no priority-1 bullets were removed`);
   fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
-  const stream = fs.createWriteStream(OUTPUT_PATH);
   const doc = buildDoc(resume, fonts);
-  doc.pipe(stream);
   addPageNumbers(doc);
-  doc.end();
-
-  return new Promise((resolve, reject) => {
+  await new Promise((resolve, reject) => {
+    const stream = fs.createWriteStream(OUTPUT_PATH);
     stream.on('finish', resolve);
     stream.on('error', reject);
+    doc.on('error', reject);
+    doc.pipe(stream);
+    doc.end();
   });
+  console.log(`generate-resume-pdf: wrote ${path.relative(process.cwd(), OUTPUT_PATH)} (${pages} page${pages === 1 ? '' : 's'})`);
 };
 
-generate()
-  .then(() => {
-    console.log(`generate-resume-pdf: wrote ${path.relative(process.cwd(), OUTPUT_PATH)}`);
-  })
-  .catch((err) => {
-    console.error('generate-resume-pdf: failed');
-    console.error(err);
-    process.exit(1);
+module.exports = { loadFonts, buildDoc, dropLowestPriority, fitToOnePage, addPageNumbers };
+
+if (require.main === module) {
+  generate().catch((error) => {
+    console.error('generate-resume-pdf: failed', error);
+    process.exitCode = 1;
   });
+}

@@ -93,6 +93,27 @@ Posts are MDX files with YAML frontmatter. Useful components include:
 <video controls src="/assets/uploads/my-video.mp4" />
 ```
 
+## Resume PDF
+
+`src/data/resume/` and opted-in project entries in `src/data/projects.js` supply
+both the website and the generated PDF. Run `npm run generate:resume-pdf` to
+regenerate `public/resume.pdf`; this also runs before start and build.
+
+The `/resume` page always shows the full data in the site's own styling; the
+PDF is only offered as a download. The PDF uses a full-width experience section
+with two-column skills and education/certification details, and fits a copy of
+the data to one page by removing lower-priority content:
+
+- Bullet `priority: 1` is protected, including against removal of its parent.
+- Larger numbers are removed first (`4`, then `3`, then `2`). Plain strings
+  default to `2`; ties are removed from the bottom of the document upward.
+- An entry-level priority allows an old role to be removed as a whole.
+- Removed content is logged. If protected content alone exceeds one page,
+  the PDF keeps it across multiple pages and logs a warning.
+
+Run `npm run test:pdf` (also part of `npm test`) to verify fitting,
+priority protection, source-data isolation, and multi-page footer behavior.
+
 ## Admin Publishing
 
 Open `/admin` on the deployed site. The admin UI uses a fine-grained GitHub PAT

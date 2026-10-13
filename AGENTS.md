@@ -83,6 +83,17 @@ field (`{ order, title, meta, bullets }`) — the resume is a curated subset,
 not a mirror of `/projects`. Work experience lives only in
 `src/data/resume/experience.js` and has no `/projects` presence at all.
 
+**The `/resume` page and the PDF deliberately differ.** The page renders the
+*full* `assembleResume()` output in the site's own styling (`.resume-*` rules
+in `components.css`/`field-log.css`). The PDF is a separate artifact, only
+offered as a download — never embed it in the page, import its fonts/styles
+into the page, or feed the page the PDF's one-page-fitted data.
+
+Bullets are `{ text, priority }` (plain strings default to priority 2), and an
+entry may carry its own `priority`. These only affect the PDF: priority 1 is
+never dropped, higher numbers drop first, ties drop bottom-up, and an entry
+with a priority drops whole unless it contains a priority-1 bullet.
+
 ### PDF generation (`scripts/generate-resume-pdf.cjs`)
 
 Runs on `prestart`/`prebuild`, writes `public/resume.pdf` from
@@ -100,14 +111,16 @@ knowing before touching the script:
   buffer, don't register the `.woff2` file directly. **`wawoff2.decompress()`
   is not safe to call concurrently** (shared WASM module) — a `Promise.all`
   over multiple fonts silently corrupts the output; decompress sequentially.
-- **The two-column "table" layout** (label column + content column + full
-  rule) is built by temporarily narrowing `doc.page.margins.left` for the
-  content pass and restoring it after — see `renderTableRow` in the script.
-  Two things broke this before it worked:
-  - `itemHeader`'s title and meta write at the same captured `y` for
-    side-by-side alignment; if the title write alone crosses a page break,
-    that `y` is stale and the meta write can silently overflow onto a further
-    page. Guard with `doc.page === startPage` before reusing it.
+- **Layout is full-width experience content**, with skills and
+  education/certification in columns. Headers and column blocks are measured
+  (`heightOfString`) and `ensureRoom()` is called *before* writing, so a
+  side-by-side title/meta pair never straddles a page break.
+  `fitToOnePage()` works on a `structuredClone` — it must never mutate
+  `assembleResume()` output. Pitfalls hit with the earlier label-column layout
+  that still apply:
+  - Writing two things at the same captured `y` (e.g. title + right-aligned
+    meta) breaks if the first write crosses a page break — that `y` is stale.
+    Measure and `ensureRoom()` first.
   - Closing a `continued: true` text chain with a dummy empty-string call
     doesn't reliably advance `doc.y` — the next line can render on top of it.
     Make the *real* last segment the one with `continued: false`.
@@ -116,6 +129,11 @@ knowing before touching the script:
     automatic page-break check and silently spawn a blank/orphan page. Zero
     out `margins.bottom` for footer writes, and proactively `addPage()`
     (`ensureRoom()`) before starting a row if little space remains.
+- Tests: `npm run test:pdf` (`node --test`, also run by `npm test`). Keep
+  them independent of the actual resume content — use synthetic entries to
+  force overflow rather than asserting what the real resume drops.
+- `output/pdf/` is gitignored scratch space for layout comparisons and review
+  notes, which may reference private documents. Never commit it.
 - Verify output with `pdffonts` (embedded fonts) and the `Read` tool's PDF
   page rendering (needs `poppler`: `brew install poppler`) rather than
   trusting `pdftotext` alone — text can extract correctly while glyphs render

@@ -43,7 +43,10 @@ const ResumeSection = () => {
                         {entry.groups
                             ? entry.groups.map((group, groupIndex) => (
                                 <React.Fragment key={groupIndex}>
-                                    <p className="resume-k">{group.label}</p>
+                                    <div className="resume-item__top resume-role">
+                                        <p className="resume-k">{group.label}</p>
+                                        {group.meta ? <p className="resume-item__meta">{group.meta}</p> : null}
+                                    </div>
                                     <ul className="resume-list">
                                         {group.bullets.map((bullet, bulletIndex) => (
                                             <li key={bulletIndex}>{bullet.text}</li>
@@ -68,7 +71,13 @@ const ResumeSection = () => {
                     {projects.map((project, projectIndex) => (
                         <div className="resume-item" key={project.id || projectIndex}>
                             <div className="resume-item__top">
-                                <h4 className="resume-item__title">{project.title}</h4>
+                                <h4 className="resume-item__title">
+                                    {project.link ? (
+                                        <a className="resume-link" href={project.link} target="_blank" rel="noopener noreferrer">
+                                            {project.title}
+                                        </a>
+                                    ) : project.title}
+                                </h4>
                                 <p className="resume-item__meta">{project.meta}</p>
                             </div>
                             <ul className="resume-list">

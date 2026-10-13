@@ -11,7 +11,8 @@
     "prebuild": "npm run optimize:images && npm run generate:resume-pdf",
     "build": "webpack --mode production --config webpack.config.mjs",
     "postbuild": "node scripts/postbuild.cjs",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand && npm run test:pdf",
+    "test:pdf": "node --test scripts/generate-resume-pdf.test.cjs"
   },
   "keywords": [
     "personal",

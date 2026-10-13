@@ -1,3 +1,3 @@
-const certifications = [{ title: 'AWS Solutions Architect', meta: 'May 2021 - Present' }];
+const certifications = [{ title: 'AWS Certified Solutions Architect - Associate', meta: 'Earned May 2021' }];
 
 export default certifications;

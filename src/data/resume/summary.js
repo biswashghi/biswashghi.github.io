@@ -1,4 +1,4 @@
 const summary =
-  'Lead engineer on Capital One\'s Loyalty platform, owning the event-driven systems that process 60M+ rewards events and 30M+ partner API requests a day. Six years on the same platform, from building it to leading the team that modernizes it.';
+  'Lead Software Engineer with six years at Capital One, leading five engineers building distributed loyalty systems. Specializes in event-driven architecture, platform modernization, and partner integrations.';
 
 export default summary;
