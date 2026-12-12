@@ -1319,3 +1319,10 @@ article.story > h1:before {
     animation: none !important;
   }
 }
+
+/* Instagram initially positions its frame absolutely. Its percentage width
+   must resolve against the photo column rather than the viewport. */
+.instagram-profile {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+}
