@@ -1,3 +1,5 @@
+import Gallery from '../components/Sketchbook/Gallery';
+import photos from '../data/photosOfMonth.json';
 import React, { useEffect } from 'react';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
@@ -28,17 +30,13 @@ const PhotoOfMonth = () => {
   }, []);
 
   return (
-    <div className="page">
-      <header className="page__header photo-month-head">
-        <div>
-          <p className="kicker">Through my lens</p>
-          <h1 className="page__title">Photography</h1>
-          <p className="page__lede">
-            I share my latest photographs on Instagram. Follow along there to see the complete, up-to-date collection.
-          </p>
-        </div>
-      </header>
-
+    <>
+      <div className="out">
+        <a href={INSTAGRAM_PROFILE_URL} target="_blank" rel="noreferrer">
+          Latest on Instagram · @photos.by.biswash ↗
+        </a>
+      </div>
+      <Gallery groups={[{ images: photos }]} />
       <section className="instagram-profile" aria-label="Photography on Instagram">
         <blockquote
           className="instagram-media"
@@ -50,7 +48,7 @@ const PhotoOfMonth = () => {
           </a>
         </blockquote>
       </section>
-    </div>
+    </>
   );
 };
 

@@ -1,49 +1,34 @@
 import React from 'react';
 import ContactForm from '../components/Contact/ContactForm';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import profile from '../data/resume/profile';
 
-const Contact = () => {
-    useDocumentTitle('Contact');
-    return (
-        <div className="page">
-            <header className="page__header">
-                <h1 className="page__title">Contact</h1>
-                <p className="page__lede">
-                    If something here sparked an idea, send me a note. The form opens your email app with a draft ready to send.
-                </p>
-            </header>
-
-            <div className="grid grid--contact">
-                <div className="card">
-                    <h2 className="section-title">Contact details</h2>
-                    <div className="contact-list">
-                        <a className="contact-item" href="mailto:ghi.biswash@gmail.com">
-                            <span className="contact-item__k">Email</span>
-                            <span className="contact-item__v">ghi.biswash@gmail.com</span>
-                        </a>
-                        <a className="contact-item" href="tel:+15178991751">
-                            <span className="contact-item__k">Phone</span>
-                            <span className="contact-item__v">(517) 899-1751</span>
-                        </a>
-                        <a
-                            className="contact-item"
-                            href="https://www.linkedin.com/in/ghimire-biswash"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <span className="contact-item__k">LinkedIn</span>
-                            <span className="contact-item__v">linkedin.com/in/ghimire-biswash</span>
-                        </a>
-                    </div>
-                </div>
-
-                <div className="card">
-                    <h2 className="section-title">Send a note</h2>
-                    <ContactForm />
-                </div>
-            </div>
+export default function Contact() {
+  useDocumentTitle('Contact');
+  return (
+    <div className="mail">
+      <section>
+        <h2>Say hello!</h2>
+        <div className="addresses">
+          {[profile.email, profile.phone, profile.linkedin, profile.website].map((p) => (
+            <a key={p.href} href={p.href}>
+              {p.label} ↗
+            </a>
+          ))}
         </div>
-    );
-};
-
-export default Contact;
+        <svg viewBox="0 0 300 115" aria-hidden="true">
+          <path
+            className="blue thin"
+            strokeDasharray="6 6"
+            d="M4 75Q94 126 126 72C166 8 72 49 113 80Q147 108 222 46"
+          />
+          <g className="plane">
+            <path className="gold" d="M200 31L291 7 245 75 232 47Z" />
+            <path d="M232 47L288 9 237 54 225 65Z" />
+          </g>
+        </svg>
+      </section>
+      <ContactForm />
+    </div>
+  );
+}

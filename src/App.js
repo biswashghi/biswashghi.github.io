@@ -1,105 +1,53 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
-import { Navigate, NavLink, Outlet, createBrowserRouter } from 'react-router-dom';
+import React, { Suspense } from 'react';
+import {
+  Navigate,
+  Link,
+  Outlet,
+  ScrollRestoration,
+  createBrowserRouter,
+  useLocation,
+} from 'react-router-dom';
 import AdminSessionProvider from './components/Admin/AdminSessionProvider';
 
-const navClassName = ({ isActive }) => `nav__link${isActive ? ' is-active' : ''}`;
+import { chapters, Mast, Heading, Pagination, usePageTurn } from './components/Sketchbook/Book';
+
 const loadRoute = (loader) => async () => {
   const { default: Component } = await loader();
   return { Component };
 };
 
 const AppShell = () => {
-  const navRef = useRef(null);
-  const [navOverflowing, setNavOverflowing] = useState(false);
-
-  useEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return undefined;
-
-    const updateOverflow = () => {
-      const hasMore = nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 4;
-      setNavOverflowing(hasMore);
-    };
-
-    updateOverflow();
-    nav.addEventListener('scroll', updateOverflow, { passive: true });
-    window.addEventListener('resize', updateOverflow);
-    return () => {
-      nav.removeEventListener('scroll', updateOverflow);
-      window.removeEventListener('resize', updateOverflow);
-    };
-  }, []);
-
+  const pathname = useLocation().pathname.replace(/\/+$/, '') || '/';
+  usePageTurn(pathname);
+  const index = chapters.findIndex((c) => c.path === pathname);
+  const chapter = chapters[index];
   return (
-    <div className="app">
+    <>
+      <ScrollRestoration getKey={(location) => (location.pathname === '/blog' ? '/blog' : location.key)} />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-
-      <div className="bg" aria-hidden="true" />
-
-      <header className="topbar">
-        <div className="topbar__inner">
-          <NavLink to="/" end className="brand" aria-label="Go to home">
-            <span className="brand__mark" aria-hidden="true">
-              B
-            </span>
-            <span className="brand__text">
-              <span className="brand__name">Biswash Ghimire</span>
-              <span className="brand__role">backend systems / writing / field notes</span>
-            </span>
-          </NavLink>
-
-          <nav
-            className={`nav${navOverflowing ? ' nav--overflowing' : ''}`}
-            aria-label="Primary"
-            ref={navRef}
-          >
-            <NavLink to="/" end className={navClassName}>
-              Home
-            </NavLink>
-            <NavLink to="/resume" className={navClassName}>
-              Resume
-            </NavLink>
-            <NavLink to="/projects" className={navClassName}>
-              Projects
-            </NavLink>
-            <NavLink to="/blog" className={navClassName}>
-              Blog
-            </NavLink>
-            <NavLink to="/art" className={navClassName}>
-              Art
-            </NavLink>
-            <NavLink to="/photos" className={navClassName}>
-              Photo
-            </NavLink>
-            <NavLink to="/contact" className={({ isActive }) => `${navClassName({ isActive })} nav__link--cta`}>
-              Contact
-            </NavLink>
-          </nav>
+      {pathname === '/' ? (
+        <Outlet />
+      ) : (
+        <div id="book">
+          <Mast />
+          <main id="main" tabIndex={-1}>
+            <div id="page" className={chapter ? pathname.slice(1) : ''}>
+              {chapter && <Heading key={pathname} chapter={chapter} />}
+              <Suspense fallback={<div aria-live="polite">Loading...</div>}>
+                <Outlet />
+              </Suspense>
+              {chapter && <Pagination index={index} />}
+            </div>
+          </main>
+          <footer className="colophon">
+            <span>Built with Claude Code and Codex.</span>
+            <Link to="/admin">Admin</Link>
+          </footer>
         </div>
-      </header>
-
-      <main id="main" className="main" role="main">
-        <Suspense fallback={<div className="route-loading" aria-live="polite">Loading...</div>}>
-          <Outlet />
-        </Suspense>
-      </main>
-
-      <footer className="footer">
-        <div className="footer__inner">
-          <p className="footer__text">Built with Claude Code and Codex.</p>
-          <div className="footer__links" aria-label="Secondary">
-            <a className="footer__link" href="/assets/resume.pdf" target="_blank" rel="noopener noreferrer">
-              Latest resume
-            </a>
-            <NavLink to="/admin" className="footer__link">
-              Admin
-            </NavLink>
-          </div>
-        </div>
-      </footer>
-    </div>
+      )}
+    </>
   );
 };
 
