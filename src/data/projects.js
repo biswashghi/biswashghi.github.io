@@ -59,7 +59,7 @@ export const projectSections = [
       {
         id: 'personal-site',
         title: 'Personal Site and Blog Publisher',
-        summary: 'This React/MDX site, with GitHub-backed post publishing, asset uploads, and GitHub Pages deployment.',
+        summary: 'This React/MDX site, with GitHub-backed post publishing, asset uploads, and GitHub Pages deployment. Built with Claude Code and Codex.',
         links: [{ label: 'GitHub repo', href: 'https://github.com/biswashghi/biswashghi.github.io' }],
       },
       {

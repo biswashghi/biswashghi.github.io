@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useMemo } from 'react';
 import {
   Navigate,
   Link,
@@ -16,9 +16,28 @@ const loadRoute = (loader) => async () => {
   return { Component };
 };
 
+// Entrance animations play once per page per session; later visits show the settled page.
+function useFirstVisit(pathname) {
+  const first = useMemo(() => {
+    try {
+      return !JSON.parse(sessionStorage.seenPages || '[]').includes(pathname);
+    } catch {
+      return true;
+    }
+  }, [pathname]);
+  useEffect(() => {
+    try {
+      const seen = JSON.parse(sessionStorage.seenPages || '[]');
+      if (!seen.includes(pathname)) sessionStorage.seenPages = JSON.stringify([...seen, pathname]);
+    } catch {}
+  }, [pathname]);
+  return first;
+}
+
 const AppShell = () => {
   const pathname = useLocation().pathname.replace(/\/+$/, '') || '/';
   usePageTurn(pathname);
+  const firstVisit = useFirstVisit(pathname);
   const index = chapters.findIndex((c) => c.path === pathname);
   const chapter = chapters[index];
   return (
@@ -33,7 +52,7 @@ const AppShell = () => {
         <div id="book">
           <Mast />
           <main id="main" tabIndex={-1}>
-            <div id="page" className={chapter ? pathname.slice(1) : ''}>
+            <div id="page" className={[chapter && pathname.slice(1), !firstVisit && 'settled'].filter(Boolean).join(' ')}>
               {chapter && <Heading key={pathname} chapter={chapter} />}
               <Suspense fallback={<div aria-live="polite">Loading...</div>}>
                 <Outlet />
@@ -42,8 +61,10 @@ const AppShell = () => {
             </div>
           </main>
           <footer className="colophon">
-            <span>Built with Claude Code and Codex.</span>
-            <Link to="/admin">Admin</Link>
+            <span>© {new Date().getFullYear()} Biswash Ghimire</span>
+            <span>
+              <a href="https://github.com/biswashghi/biswashghi.github.io">Source</a> · <Link to="/admin">Admin</Link>
+            </span>
           </footer>
         </div>
       )}

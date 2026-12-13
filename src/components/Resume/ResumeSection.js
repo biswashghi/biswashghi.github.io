@@ -28,7 +28,7 @@ const ResumeSection = () => {
             </header>
 
             <section className="resume-block">
-                <h3 className="resume-h">Personal Summary</h3>
+                <h3 className="resume-h">Summary</h3>
                 <p className="resume-p">{summary}</p>
             </section>
 

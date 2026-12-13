@@ -75,6 +75,13 @@ export default {
           filename: 'assets/media/[name].[contenthash][ext]',
         },
       },
+      {
+        test: /\.(woff2?|ttf|otf)$/i,
+        type: 'asset/resource',
+        generator: {
+          filename: 'assets/fonts/[name].[contenthash][ext]',
+        },
+      },
     ],
   },
   resolve: {

@@ -1,21 +1,19 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { Link, NavLink, useLocation, useViewTransitionState } from 'react-router-dom';
-import { Signature, Computer, Notebook, Camera, Study, Document, Envelope, Speaker } from './Icons';
-import { sounds } from './sounds';
+import { Signature, Computer, Notebook, Camera, Study, Document, Envelope } from './Icons';
 import { posts } from '../../blog/posts';
 import photos from '../../data/photosOfMonth.json';
 
 export const chapters = [
   { path: '/projects', title: 'Projects', Icon: Computer, angle: -6, hint: 'Novel Tracker, PAISA + more' },
-  { path: '/blog', title: 'Blog', Icon: Notebook, angle: 3, hint: 'Open the notebook' },
-  { path: '/photos', title: 'Photos', Icon: Camera, angle: 7, hint: 'Browse the photo album' },
-  { path: '/art', title: 'Art', Icon: Study, angle: 5, hint: 'Open the sketchbook' },
-  { path: '/resume', title: 'Resume', Icon: Document, angle: -4, hint: 'Experience & skills' },
-  { path: '/contact', title: 'Contact', Icon: Envelope, angle: 6, hint: 'Say hello' },
+  { path: '/blog', title: 'Blog', Icon: Notebook, angle: 3, hint: '' },
+  { path: '/photos', title: 'Photos', Icon: Camera, angle: 7, hint: '@photos.by.biswash on Instagram' },
+  { path: '/art', title: 'Art', Icon: Study, angle: 5, hint: 'Architecture studies, hands, sketchbook pages' },
+  { path: '/resume', title: 'Resume', Icon: Document, angle: -4, hint: 'Lead engineer at Capital One · PDF' },
+  { path: '/contact', title: 'Contact', Icon: Envelope, angle: 6, hint: 'ghi.biswash@gmail.com' },
 ];
-const cover = { path: '/', title: 'Sketchbook' };
-const num = (n) => String(n).padStart(2, '0');
-export function Pagination({ items = chapters, index, before = cover, after, prefix = '' }) {
+const cover = { path: '/', title: 'Home' };
+export function Pagination({ items = chapters, index, before = cover, after }) {
   const left = items[index - 1] || before;
   const right = items[index + 1] || after;
   return (
@@ -23,37 +21,24 @@ export function Pagination({ items = chapters, index, before = cover, after, pre
       <Link viewTransition to={left.path}>
         ← {left.title}
       </Link>
-      <span>
-        {prefix}
-        {num(index + 1)} / {num(items.length)}
-      </span>
-      {right ? (
+      {right && (
         <Link viewTransition to={right.path}>
           {right.title} →
         </Link>
-      ) : (
-        <span aria-label="Last page">End</span>
       )}
     </nav>
   );
 }
 
-export function SoundButton() {
-  const [enabled, setEnabled] = useState(sounds.enabled);
-  if (!window.AudioContext && !window.webkitAudioContext) return null;
+export function Lost({ title, children, back = { path: '/', title: 'Home' } }) {
   return (
-    <button
-      id="sound"
-      aria-label="Sound effects"
-      aria-pressed={enabled}
-      title={enabled ? 'Mute sounds' : 'Enable sounds'}
-      onClick={() => {
-        sounds.setEnabled(!enabled);
-        setEnabled(!enabled);
-      }}
-    >
-      <Speaker />
-    </button>
+    <section className="lost">
+      <h1>{title}</h1>
+      <p>{children}</p>
+      <Link viewTransition to={back.path}>
+        ← {back.title}
+      </Link>
+    </section>
   );
 }
 
@@ -115,7 +100,6 @@ export function Mast() {
           </NavLink>
         ))}
       </nav>
-      <SoundButton />
     </header>
   );
 }
