@@ -36,8 +36,8 @@ The browser UA stylesheet applies `figure { margin: 1em 40px }`. Combined with
 page-wide horizontal scroll. Every `<figure>` rule must set `margin` explicitly.
 This has already caused one real bug (`.photo-month-card`).
 
-Existing figure classes, all of which set margin: `.figure`, `.post__cover`,
-`.photo`, `.art-piece`, `.photo-month-card`.
+Existing figure rules, all of which set margin: `.figure`, `.post__cover`,
+`.photo`, and `article.story figure` in `sketchbook.css`.
 
 ### Images
 
