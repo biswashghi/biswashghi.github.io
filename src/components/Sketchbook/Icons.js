@@ -108,24 +108,9 @@ export const Envelope = () => (
 export const Flourishes = () => (
   <svg className="doodles" viewBox="0 0 1100 700" preserveAspectRatio="none" aria-hidden="true">
     <path
-      className="red"
-      d="M64 332L75 302 81 332 110 335 84 343 79 370 71 347 44 344Z M1010 346L1016 330 1020 346 1039 349 1021 353 1016 372 1011 354 993 351Z"
-    />
-    <path
       className="blue thin"
       d="M306 164C457 137 366 73 354 125S424 175 437 199M725 502C797 565 795 477 744 492S722 564 806 557"
     />
     <path className="blue" d="M424 193L438 201 439 186M793 547L811 557 799 568" />
-    <path
-      className="red"
-      d="M716 117Q793 63 748 109T779 108L771 121M306 578Q369 516 345 556T377 542L369 562"
-    />
-  </svg>
-);
-export const Speaker = () => (
-  <svg viewBox="0 0 30 28" aria-hidden="true">
-    <path className="gold" d="M3 10L8 10 15 4 15 24 8 18 3 18Z" />
-    <path className="waves blue" d="M19 10Q23 14 19 18M23 6Q31 14 23 22" />
-    <path className="mute" d="M20 11L27 18M27 11L20 18" />
   </svg>
 );

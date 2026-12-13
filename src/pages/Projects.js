@@ -13,12 +13,9 @@ export default function Projects() {
       {projectSections.map((section) => (
         <section key={section.title}>
           <h2>{section.title}</h2>
-          {section.projects.map((project, i) => (
+          {section.projects.map((project) => (
             <details key={project.id} className="build">
-              <summary>
-                <small>{String(i + 1).padStart(2, '0')}</small>
-                {project.title}
-              </summary>
+              <summary>{project.title}</summary>
               <p>{project.summary}</p>
               <div className="out">
                 {project.links.map((link) => (

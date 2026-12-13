@@ -1,12 +1,10 @@
 import React, { useLayoutEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import useDocumentTitle from '../hooks/useDocumentTitle';
-import { chapters, SoundButton, trace } from '../components/Sketchbook/Book';
+import { chapters, trace } from '../components/Sketchbook/Book';
 import { Signature, Flourishes } from '../components/Sketchbook/Icons';
-import { sounds } from '../components/Sketchbook/sounds';
 import { posts } from '../blog/posts';
 
-let drawings = [];
 function shouldDraw() {
   try {
     return !sessionStorage.sketchPlayed;
@@ -16,20 +14,12 @@ function shouldDraw() {
 }
 export default function Home() {
   useDocumentTitle();
-  const [paint, setPaint] = useState(false);
-  const [paths, setPaths] = useState(drawings);
-  const ink = useRef(null),
-    nav = useRef(null),
-    stroke = useRef(null);
+  const nav = useRef(null);
   const [play] = useState(shouldDraw);
   function start() {
     nav.current.classList.remove('draw');
     void nav.current.offsetWidth;
     nav.current.classList.add('draw');
-  }
-  function end() {
-    stroke.current = null;
-    sounds.lift();
   }
   useLayoutEffect(() => {
     const items = nav.current.querySelectorAll('h1,a,.doodles');
@@ -45,70 +35,19 @@ export default function Home() {
         sessionStorage.sketchPlayed = '1';
       } catch {}
     }
-    const escape = (e) => {
-      if (e.key === 'Escape') {
-        end();
-        setPaint(false);
-      }
-    };
-    document.addEventListener('keydown', escape);
-    return () => {
-      end();
-      document.removeEventListener('keydown', escape);
-    };
   }, [play]);
-  function update(next) {
-    drawings = next;
-    setPaths(next);
-  }
-  function point(e) {
-    const rect = ink.current.getBoundingClientRect();
-    return e.clientX - rect.left + ' ' + (e.clientY - rect.top);
-  }
   return (
-    <main id="main" tabIndex={-1} className={'cover' + (paint ? ' paint' : '')}>
+    <main id="main" tabIndex={-1} className="cover">
       <header>
-        <button onClick={start}>↻ Redraw</button>
-        <SoundButton />
-        <aside>
-          {paint && (
-            <>
-              <button
-                onClick={() => {
-                  end();
-                  update(paths.slice(0, -1));
-                }}
-              >
-                Undo
-              </button>
-              <button
-                onClick={() => {
-                  end();
-                  update([]);
-                }}
-              >
-                Clear
-              </button>
-            </>
-          )}
-          <button
-            aria-pressed={paint}
-            onClick={() => {
-              end();
-              setPaint(!paint);
-            }}
-          >
-            {paint ? 'Done' : '✎ Doodle here'}
-          </button>
-        </aside>
+        <button onClick={start}>Redraw</button>
       </header>
       <nav ref={nav} aria-label="Explore">
-        <h1 aria-label="Biswash Ghimire, backend engineer">
+        <h1 aria-label="Biswash Ghimire, backend engineer who also sketches, takes photos and reads web novels">
           <Signature />
-          <div>Backend engineer</div>
+          <div>Backend engineer who also sketches, takes photos and reads web novels</div>
         </h1>
         {chapters.map(({ path, title, angle, hint, Icon }) => (
-          <Link key={path} viewTransition to={path} style={{ '--r': angle + 'deg' }} data-hint={hint}>
+          <Link key={path} viewTransition to={path} style={{ '--r': angle + 'deg' }} data-hint={hint || undefined}>
             <Icon />
             <span>{title}</span>
             {path === '/blog' && posts[0] && <small className="latest-note">Latest · {posts[0].title}</small>}
@@ -116,30 +55,6 @@ export default function Home() {
         ))}
         <Flourishes />
       </nav>
-      <svg
-        id="ink"
-        ref={ink}
-        aria-label="Drawing surface"
-        onPointerDown={(e) => {
-          if (!paint || !e.isPrimary || e.button !== 0) return;
-          ink.current.setPointerCapture(e.pointerId);
-          stroke.current = e.pointerId;
-          update([...drawings, 'M' + point(e) + 'l.1 .1']);
-          sounds.begin(e);
-        }}
-        onPointerMove={(e) => {
-          if (stroke.current !== e.pointerId) return;
-          update([...drawings.slice(0, -1), drawings.at(-1) + 'L' + point(e)]);
-          sounds.draw(e);
-        }}
-        onLostPointerCapture={end}
-        onPointerCancel={end}
-        onPointerUp={end}
-      >
-        {paths.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </svg>
     </main>
   );
 }

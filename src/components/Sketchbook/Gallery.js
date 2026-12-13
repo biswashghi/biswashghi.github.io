@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import { sounds } from './sounds';
 
 function BlockStudy({ children }) {
   return (
@@ -35,7 +34,6 @@ export default function Gallery({ groups }) {
     const viewer = dialog.current;
     const start = button.getBoundingClientRect();
     viewer.showModal();
-    sounds.liftPrint();
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && viewer.animate) {
       const end = viewer.getBoundingClientRect();
       const x = start.left + start.width / 2 - end.left - end.width / 2;

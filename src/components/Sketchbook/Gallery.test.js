@@ -2,11 +2,8 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import Gallery from './Gallery';
-import { sounds } from './sounds';
 
-jest.mock('./sounds', () => ({ sounds: { liftPrint: jest.fn() } }));
-
-test('a print lifts once and keyboard browsing wraps across collections silently', () => {
+test('a print opens the viewer and keyboard browsing wraps across collections', () => {
   window.matchMedia = () => ({ matches: true });
   render(
     <Gallery
@@ -33,7 +30,6 @@ test('a print lifts once and keyboard browsing wraps across collections silently
   expect(dialog.querySelector('img').alt).toBe('Two');
   fireEvent.click(screen.getByRole('button', { name: /Close/ }));
   expect(dialog.open).toBe(false);
-  expect(sounds.liftPrint).toHaveBeenCalledTimes(1);
 });
 
 test('an empty collection has no viewer or controls', () => {

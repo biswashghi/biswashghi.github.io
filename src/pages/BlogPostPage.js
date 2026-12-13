@@ -4,7 +4,7 @@ import { MDXProvider } from '@mdx-js/react';
 
 import { mdxComponents } from '../components/Blog/mdxComponents';
 import { useReader } from '../components/Sketchbook/reading';
-import { Pagination } from '../components/Sketchbook/Book';
+import { Lost, Pagination } from '../components/Sketchbook/Book';
 import { posts, getPostBySlug } from '../blog/posts';
 import { formatIsoDate } from '../blog/date';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -20,17 +20,9 @@ const BlogPostPage = () => {
 
   if (!post) {
     return (
-      <div className="page">
-        <header className="page__header">
-          <h1 className="page__title">Post not found</h1>
-          <p className="page__lede">That blog post does not exist.</p>
-        </header>
-        <div className="card">
-          <Link className="button button--ghost" to="/blog">
-            Back to blog
-          </Link>
-        </div>
-      </div>
+      <Lost title="Post not found" back={{ path: '/blog', title: 'All posts' }}>
+        That post doesn't exist, or it hasn't been published yet.
+      </Lost>
     );
   }
 
@@ -80,7 +72,6 @@ function Story({ post }) {
         index={index}
         before={{ path: '/blog', title: 'All posts' }}
         after={{ path: '/photos', title: 'Photos' }}
-        prefix="Post "
       />
       <button
         ref={ribbon}
