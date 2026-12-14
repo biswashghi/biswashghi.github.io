@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import { readMark } from '../components/Sketchbook/reading';
 import { posts } from '../blog/posts';
 import { formatIsoDate } from '../blog/date';
 import Modal from '../components/Modal';
@@ -24,7 +23,7 @@ const BlogIndex = () => {
 
   const visiblePosts = useMemo(
     () => posts.filter((post) => post && !hiddenSlugs.includes(post.slug)),
-    [hiddenSlugs],
+    [hiddenSlugs]
   );
 
   const openDelete = (slug) => {
@@ -55,33 +54,50 @@ const BlogIndex = () => {
   };
 
   return (
-    <>
-      {hasToken && (
-        <div className="page__actions">
-          <Link className="button" to="/blog/new">
-            Create post
-          </Link>
-          <p>Publishing writes a commit to main and triggers auto-deploy.</p>
+    <div className="page">
+      <header className="page__header">
+        <div className="page__row">
+          <div>
+            <h1 className="page__title">Blog</h1>
+          </div>
+          <div className="page__actions">
+            {hasToken ? (
+              <Link className="button" to="/blog/new">
+                Create post
+              </Link>
+            ) : null}
+          </div>
         </div>
-      )}
-      <div className="notebook">
+        <p className="page__lede">
+          {hasToken
+            ? 'Publishing writes a commit to main and triggers auto-deploy.'
+            : 'Notes and trips from the archive.'}
+        </p>
+      </header>
+
+      <div className="blog-grid">
         {visiblePosts.map((post) => (
-          <div className="notebook-row" key={post.slug}>
-            <Link viewTransition className="journal-entry" to={`/blog/${post.slug}`}>
-              {post.cover?.src ? (
-                <img src={post.cover.src} alt={post.cover.alt || ''} loading="lazy" />
-              ) : (
-                <span />
-              )}
-              <div>
-                <small>
-                  <time dateTime={post.date}>{formatDate(post.date)}</time>
-                </small>
-                <h2>{post.title}</h2>
-                <p>{post.excerpt}</p>
-                {readMark(post.slug) && <small className="resume-mark">Continue reading</small>}
+          <div key={post.slug} className="blog-card">
+            <Link to={`/blog/${post.slug}`} className="blog-card__link" aria-label={`Read: ${post.title}`}>
+              <div className="blog-card__media">
+                {post.cover?.src ? (
+                  <img
+                    className="blog-card__img"
+                    src={post.cover.src}
+                    alt={post.cover.alt || ''}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : null}
               </div>
-              <span aria-hidden="true">→</span>
+              <div className="blog-card__body">
+                <p className="blog-card__meta">
+                  <time dateTime={post.date}>{formatDate(post.date)}</time>
+                </p>
+                <h2 className="blog-card__title">{post.title}</h2>
+                <p className="blog-card__excerpt">{post.excerpt}</p>
+                <p className="blog-card__cta">Read post</p>
+              </div>
             </Link>
 
             {hasToken ? (
@@ -101,16 +117,11 @@ const BlogIndex = () => {
 
       <Modal open={deleteOpen} title="Delete Blog Post" onClose={() => setDeleteOpen(false)}>
         <p className="muted">
-          This deletes <code>src/blog/posts/{deleteSlug}.mdx</code> from <code>{repoFull}</code> and triggers
-          a redeploy. Uploaded images are not automatically removed.
+          This deletes <code>src/blog/posts/{deleteSlug}.mdx</code> from <code>{repoFull}</code> and triggers a redeploy.
+          Uploaded images are not automatically removed.
         </p>
         <div className="admin-actions">
-          <button
-            className="button"
-            type="button"
-            onClick={confirmDelete}
-            disabled={status.state === 'working'}
-          >
+          <button className="button" type="button" onClick={confirmDelete} disabled={status.state === 'working'}>
             {status.state === 'working' ? 'Deleting…' : 'Confirm delete'}
           </button>
           <button className="button button--ghost" type="button" onClick={() => setDeleteOpen(false)}>
@@ -118,15 +129,12 @@ const BlogIndex = () => {
           </button>
         </div>
         {status.message ? (
-          <p
-            className={status.state === 'error' ? 'admin-err' : status.state === 'ok' ? 'admin-ok' : 'muted'}
-            role="status"
-          >
+          <p className={status.state === 'error' ? 'admin-err' : status.state === 'ok' ? 'admin-ok' : 'muted'} role="status">
             {status.message}
           </p>
         ) : null}
       </Modal>
-    </>
+    </div>
   );
 };
 

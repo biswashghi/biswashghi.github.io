@@ -3,9 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { MDXProvider } from '@mdx-js/react';
 
 import { mdxComponents } from '../components/Blog/mdxComponents';
-import { useReader } from '../components/Sketchbook/reading';
-import { Lost, Pagination } from '../components/Sketchbook/Book';
-import { posts, getPostBySlug } from '../blog/posts';
+import { getPostBySlug } from '../blog/posts';
 import { formatIsoDate } from '../blog/date';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
@@ -20,69 +18,49 @@ const BlogPostPage = () => {
 
   if (!post) {
     return (
-      <Lost title="Post not found" back={{ path: '/blog', title: 'All posts' }}>
-        That post doesn't exist, or it hasn't been published yet.
-      </Lost>
+      <div className="page">
+        <header className="page__header">
+          <h1 className="page__title">Post not found</h1>
+          <p className="page__lede">That blog post does not exist.</p>
+        </header>
+        <div className="card">
+          <Link className="button button--ghost" to="/blog">
+            Back to blog
+          </Link>
+        </div>
+      </div>
     );
   }
 
-  return <Story key={slug} post={post} />;
-};
-
-function Story({ post }) {
-  const { article, body, ribbon, headings } = useReader(post.slug);
-  const index = posts.indexOf(post);
-  const items = posts.map((p) => ({ path: '/blog/' + p.slug, title: p.title }));
-  const all = (
-    <Link viewTransition to="/blog">
-      ← All posts
-    </Link>
-  );
   return (
-    <article className="story" ref={article}>
-      {all}{' '}
-      <small>
-        {' '}
-        · <time dateTime={post.date}>{formatDate(post.date)}</time>
-      </small>
-      <h1>{post.title}</h1>
-      {!!headings.length && (
-        <nav className="contents" aria-label="Jump to a section">
-          {headings.map((heading, i) => (
-            <button
-              key={i}
-              onClick={() => {
-                heading.focus({ preventScroll: true });
-                heading.scrollIntoView({ block: 'start' });
-              }}
-            >
-              {heading.textContent === 'Where' ? 'Trip map' : heading.textContent}
-            </button>
-          ))}
-        </nav>
-      )}
-      <div ref={body} className="story-body">
+    <article className="post">
+      <header className="post__head">
+        <p className="post__kicker">
+          <Link to="/blog" className="post__back">
+            Blog
+          </Link>
+          <span className="post__sep" aria-hidden="true">
+            /
+          </span>
+          <time dateTime={post.date}>{formatDate(post.date)}</time>
+        </p>
+        <h1 className="post__title">{post.title}</h1>
+        {post.excerpt ? <p className="post__lede">{post.excerpt}</p> : null}
+      </header>
+
+      {/* {post.cover?.src ? (
+        <div className="post__cover">
+          <img className="post__coverimg" src={post.cover.src} alt={post.cover.alt || ''} />
+        </div>
+      ) : null}
+ */}
+      <div className="post__body card">
         <MDXProvider components={mdxComponents}>
           <post.Component components={mdxComponents} />
         </MDXProvider>
       </div>
-      {index > 0 && all}
-      <Pagination
-        items={items}
-        index={index}
-        before={{ path: '/blog', title: 'All posts' }}
-        after={{ path: '/photos', title: 'Photos' }}
-      />
-      <button
-        ref={ribbon}
-        className="ribbon"
-        aria-label="Back to top"
-        onClick={() => {
-          window.scrollTo(0, 0);
-          article.current.querySelector('a').focus({ preventScroll: true });
-        }}
-      />
     </article>
   );
-}
+};
+
 export default BlogPostPage;

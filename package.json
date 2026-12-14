@@ -23,7 +23,6 @@
   "author": "Your Name",
   "license": "MIT",
   "dependencies": {
-    "@fontsource/caveat": "^5.3.1",
     "@mdx-js/react": "^3.1.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
