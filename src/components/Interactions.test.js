@@ -3,6 +3,8 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import ContactForm from './Contact/ContactForm';
 import ImageCollection from './ImageCollection';
+import Figure, { Gallery } from './Blog/Figure';
+import PostBody from './Blog/PostBody';
 import PostComposer from './Blog/PostComposer';
 import AdminSessionProvider from './Admin/AdminSessionProvider';
 
@@ -29,6 +31,59 @@ test('the drawing viewer advances on horizontal swipes and ignores vertical gest
   expect(swipe(right, { clientX: 150, clientY: 200 })).toBe('Arches');
   expect(swipe(right, left)).toBe('Hands');
   expect(swipe(left, right)).toBe('Arches');
+});
+
+test('the viewer dismisses clicks in the empty bars but ignores photos, captions and drags', () => {
+  const { container } = render(<ImageCollection items={[{ src: '/lake.jpg', caption: 'Lake' }]} />);
+  const dialog = container.querySelector('dialog');
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = jest.fn();
+  fireEvent.click(screen.getByRole('button', { name: 'Open Lake' }));
+  const photo = dialog.querySelector('.viewer-stage img');
+  Object.defineProperties(photo, { naturalWidth: { value: 400 }, naturalHeight: { value: 200 } });
+  photo.getBoundingClientRect = () => ({ left: 100, top: 50, width: 600, height: 600 });
+  const press = (target, y, endY = y) => {
+    fireEvent(target, new MouseEvent('pointerdown', { bubbles: true, clientX: 400, clientY: y }));
+    fireEvent.click(target, { clientX: 400, clientY: endY });
+  };
+  press(photo, 350);
+  press(photo, 350, 550);
+  press(screen.getByText('Lake'), 700);
+  expect(dialog.close).not.toHaveBeenCalled();
+  press(photo, 550);
+  expect(dialog.close).toHaveBeenCalledTimes(1);
+});
+
+test('the post viewer follows reading order, including repeated images, and keeps alt text separate', () => {
+  const show = jest.fn(function () { this.open = true; });
+  const original = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = show;
+  try {
+    render(
+      <PostBody>
+        <Figure src="/lake.jpg" alt="Still water" caption="Early morning" />
+        <p>Later that day.</p>
+        <Gallery>
+          <Figure src="/shore.jpg" alt="Sand dunes" />
+          <Figure src="/lake.jpg" alt="Still water" caption="Back at the lake" />
+        </Gallery>
+      </PostBody>
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getAllByRole('button', { name: /Still water/ })[1]);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).toContain('3 / 3');
+    expect(dialog.textContent).toContain('Back at the lake');
+    expect(dialog.querySelector('img').alt).toBe('Still water');
+    fireEvent.keyDown(dialog, { key: 'ArrowRight' });
+    expect(dialog.textContent).toContain('Early morning');
+    fireEvent.click(screen.getByRole('button', { name: 'Next image' }));
+    expect(dialog.textContent).toContain('Sand dunes');
+    expect(show).toHaveBeenCalledTimes(1);
+  } finally {
+    if (original) HTMLDialogElement.prototype.showModal = original;
+    else delete HTMLDialogElement.prototype.showModal;
+  }
 });
 
 test('contact fields reject whitespace and recover after a correction', () => {

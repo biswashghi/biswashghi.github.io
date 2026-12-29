@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useState } from 'react';
 import { safeFilename } from '../../blog/publisher';
 import Callout from './Callout';
 import Figure, { Gallery } from './Figure';
+import PostBody from './PostBody';
 import groupFigures from '../../blog/groupFigures.cjs';
 
 const parseProps = (value) => {
@@ -148,7 +149,7 @@ const BlogPreview = ({ title, date, excerpt, layout, coverAlt, coverFile, body, 
           <img className="post__coverimg" src={coverSrc} alt={coverAlt || ''} />
         </figure>
       ) : null}
-      <div className="post__body prose">{renderPreviewBody(body, resolveSrc)}</div>
+      <PostBody>{renderPreviewBody(body, resolveSrc)}</PostBody>
     </article>
   );
 };

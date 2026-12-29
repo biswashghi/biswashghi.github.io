@@ -3,6 +3,7 @@ import { Link, useLoaderData } from 'react-router-dom';
 import { MDXProvider } from '@mdx-js/react';
 
 import { mdxComponents } from '../components/Blog/mdxComponents';
+import PostBody from '../components/Blog/PostBody';
 import { formatIsoDate } from '../blog/date';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
@@ -82,11 +83,11 @@ const BlogPostPage = () => {
         {post.excerpt ? <p className="post__lede">{post.excerpt}</p> : null}
       </header>
 
-      <div className="post__body card prose">
+      <PostBody key={post.slug}>
         <MDXProvider components={mdxComponents}>
           <post.Component components={mdxComponents} />
         </MDXProvider>
-      </div>
+      </PostBody>
     </article>
   );
 };

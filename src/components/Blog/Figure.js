@@ -1,5 +1,6 @@
 import React, { Children, useState } from 'react';
 import { articleImage } from '../imageSizes';
+import { PostImage } from './PostBody';
 
 const Figure = ({ src, alt, caption, width, height }) => {
   // Published photos have dimensions at build time. Draft uploads need to
@@ -13,9 +14,11 @@ const Figure = ({ src, alt, caption, width, height }) => {
   };
   return (
     <figure className="figure" style={{ '--ratio': ratio }} data-shape={shape}>
-      <img className="figure__img" src={src} {...articleImage(src, { autoSize: true })}
-        alt={alt || ''} width={width} height={height} loading="lazy" decoding="async"
-        onLoad={width && height ? undefined : measure} />
+      <PostImage caption={caption}>
+        <img className="figure__img" src={src} {...articleImage(src, { autoSize: true })}
+          alt={alt || ''} width={width} height={height} loading="lazy" decoding="async"
+          onLoad={width && height ? undefined : measure} />
+      </PostImage>
       {caption ? <figcaption className="figure__cap">{caption}</figcaption> : null}
     </figure>
   );

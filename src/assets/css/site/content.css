@@ -340,6 +340,22 @@
 }
 .figure[data-shape="landscape"] { max-width: 44rem; }
 
+.post-image {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: .55rem;
+  background: none;
+  cursor: zoom-in;
+  vertical-align: middle;
+}
+.figure > .post-image { display: block; width: 100%; }
+.post-image > img { display: block; max-width: 100%; }
+@media (hover: hover) {
+  .post-image:hover { outline: 1px solid var(--accent); outline-offset: 2px; }
+}
+
 .figure__img {
   width: 100%;
   height: auto;

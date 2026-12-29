@@ -243,8 +243,8 @@ html { scroll-padding-top: 100px; }
   overscroll-behavior-x: contain;
 }
 /* Keep thumbnails inside the photo even when the fixed stage has empty space. */
-.rotation-frame, .photography .viewer-stage { container-type: size; }
-.photography .viewer-stage { height: var(--stage-height); }
+.rotation-frame, :is(.photography, .post) .viewer-stage { container-type: size; }
+:is(.photography, .post) .viewer-stage { height: var(--stage-height); }
 .rotation-frame .album-thumbnails, .viewer-stage .album-thumbnails {
   --inset-x: max(0px, (100cqw - 100cqh * var(--album-ratio, 1)) / 2);
   --inset-y: max(0px, (100cqh - 100cqw / var(--album-ratio, 1)) / 2);
@@ -270,20 +270,21 @@ body:has(dialog[open]) { overflow-y: hidden; }
 .viewer-stage > img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .viewer-controls { flex: none; justify-content: space-between; gap: .5rem; text-align: center; padding: .3rem .5rem; }
 .viewer-controls span { text-wrap: balance; }
+.viewer-controls span:only-child { margin-inline: auto; }
 .viewer-controls button { min-width: 44px; min-height: 44px; flex-shrink: 0; }
 .viewer-controls a { text-decoration: underline; text-underline-offset: 4px; }
 .viewer-controls button:hover { background: #ffffff20; }
 
 /* Keep the photo stage fixed between slides, even when aspect ratios vary. */
-.photography .lightbox {
+:is(.photography, .post) .lightbox {
   --stage-height: min(96dvh, 92vw * 4 / 3);
   width: min(92vw, 1280px, var(--stage-height) * 4 / 3);
 }
-.photography .viewer-controls {
+:is(.photography, .post) .viewer-controls {
   font-variant-numeric: tabular-nums;
   font-size: .94rem;
 }
-.photography .viewer-controls:first-child { padding-left: 10px; }
+:is(.photography, .post) .viewer-controls:first-child { padding-left: 10px; }
 
 /* Writing and secondary pages */
 .blog-grid { display: block; }
@@ -297,7 +298,7 @@ body:has(dialog[open]) { overflow-y: hidden; }
 .blog-card:hover .blog-card__title { color: var(--accent); }
 .blog-card__excerpt { color: var(--muted); max-width: 63ch; margin: 0; text-wrap: pretty; }
 .blog-card__meta { color: var(--accent); font-size: .86rem; margin-bottom: 3px; }
-.post__body.card, .resume-page .card { padding: 0; background: none; border: 0; }
+.resume-page .card { padding: 0; background: none; border: 0; }
 .post__body > :first-child, .post__body blockquote > :first-child { margin-top: 0; }
 .post__body > :last-child, .post__body blockquote > :last-child { margin-bottom: 0; }
 /* Reading position, including browsers without scroll timelines. */
