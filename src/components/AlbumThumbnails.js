@@ -22,8 +22,8 @@ export default function AlbumThumbnails({ items, index, select, onError }) {
       {others.map((other, slot) => (
         <button key={slot} type="button" onClick={() => select(start + other.albumIndex)}
           aria-label={`Show photo ${other.albumIndex + 1} of ${photo.albumSize} in this post`}>
-          <img src={other.src} width="60" height="60" alt="" loading="lazy"
-            referrerPolicy="no-referrer" onError={() => onError?.(other.src)} />
+          <img src={other.thumb} width="60" height="60" alt="" loading="lazy" fetchPriority="low"
+            referrerPolicy="no-referrer" onError={() => onError?.(other.thumb)} />
         </button>
       ))}
     </div>

@@ -3,6 +3,7 @@ import Arrow from './Arrow';
 import AlbumThumbnails, { trackAlbumImage } from './AlbumThumbnails';
 import usePhotoSwipe from '../hooks/usePhotoSwipe';
 import { adjacentPost } from '../hooks/usePhotos';
+import { drawing } from './imageSizes';
 
 // Proportional widths give the photographs in each row the same height.
 function PhotoRows({ children }) {
@@ -26,16 +27,34 @@ function PhotoTile({ items, start, open, onError }) {
   const swipe = usePhotoSwipe(delta => setSlide(i => Math.max(0, Math.min(count - 1, i + delta))));
   const label = count > 1 ? `Open ${photo.caption}, photo ${current - start + 1} of ${count} in post` : `Open ${photo.caption}`;
   return (
-    <div className="photo-tile">
+    <div className="photo-tile" style={items[start].width && items[start].height
+      ? { '--photo-ratio': items[start].width / items[start].height } : undefined}>
       <button className="photo-cover" type="button" aria-label={label} onClick={() => open(current)}
         {...(count > 1 ? swipe : {})}>
-        <img src={photo.src} alt={photo.caption} loading="lazy" decoding="async"
+        <img src={photo.displaySrc} alt={photo.caption} loading="lazy" decoding="async"
+          fetchPriority={start === 0 ? 'high' : 'low'}
           width="600" height="800" referrerPolicy="no-referrer"
-          onLoad={current === start ? sizePhoto : undefined} onError={() => onError?.(photo.src)} />
+          onLoad={current === start ? sizePhoto : undefined} onError={() => onError?.(photo.displaySrc)} />
       </button>
       <AlbumThumbnails items={items} index={current} select={i => setSlide(i - start)} onError={onError} />
     </div>
   );
+}
+
+// Display the cached preview while the full Instagram image decodes.
+function ViewerImage({ item, swipe, onError }) {
+  const [src, setSrc] = useState(item.displaySrc || item.src);
+  useEffect(() => {
+    if (!item.displaySrc || item.displaySrc === item.src) return;
+    const full = new Image();
+    full.referrerPolicy = 'no-referrer';
+    full.src = item.src;
+    full.decode().then(() => setSrc(item.src), () => {}); // An expired link can still show its preview.
+    return () => full.removeAttribute('src');
+  }, [item.displaySrc, item.src]);
+  return <img width="1200" height="900" src={src} alt={item.caption}
+    ref={item.albumSize > 1 ? trackAlbumImage : null}
+    referrerPolicy="no-referrer" onError={() => onError?.(src)} {...swipe} />;
 }
 
 export default function ImageCollection({ items, onError, preserveAspectRatio = false }) {
@@ -72,7 +91,7 @@ export default function ImageCollection({ items, onError, preserveAspectRatio = 
           </PhotoRows>
         ) : items.map((entry, i) => (
           <button key={entry.src} type="button" onClick={() => open(i)} aria-label={`Open ${entry.caption}`}>
-            <img src={entry.src} alt={entry.caption} loading="lazy" decoding="async"
+            <img src={entry.src} {...drawing(entry.src, items.length)} alt={entry.caption} loading="lazy" decoding="async"
               width="600" height="660" referrerPolicy="no-referrer" />
           </button>
         ))}
@@ -93,10 +112,8 @@ export default function ImageCollection({ items, onError, preserveAspectRatio = 
               <button type="button" onClick={() => modal.current.close()}>Close ×</button>
             </div>
             <div className="viewer-stage">
-              <img key={item.src} width="1200" height="900" src={item.src} alt={item.caption}
-                ref={item.albumSize > 1 ? trackAlbumImage : null}
-                referrerPolicy="no-referrer" onError={() => onError?.(item.src)}
-                {...(preserveAspectRatio ? swipe : {})} />
+              <ViewerImage key={item.displaySrc || item.src} item={item} onError={onError}
+                swipe={preserveAspectRatio ? swipe : undefined} />
               <AlbumThumbnails items={items} index={index} select={select} onError={onError} />
             </div>
             <div className="viewer-controls">

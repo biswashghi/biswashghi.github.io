@@ -8,6 +8,13 @@ function validPhoto(photo) {
     typeof photo.caption === 'string';
 }
 
+function withPreviews(photo) {
+  const { src, href, caption, preview, width, height } = photo;
+  if (!/^[a-f0-9]{20}$/.test(preview)) return { src, href, caption, displaySrc: src, thumb: src };
+  const base = '/assets/instagram/' + preview;
+  return { src, href, caption, width, height, displaySrc: base + '.webp', thumb: base + '-thumb.webp' };
+}
+
 // The feed emits consecutive photos from each post with the same permalink.
 // Keep one navigation sequence for the slideshow and full-screen viewer.
 function groupPhotos(items) {
@@ -41,7 +48,7 @@ export default function usePhotos() {
     fetch('/assets/instagram.json', { signal: controller.signal, cache: 'no-cache' })
       .then(response => response.ok ? response.json() : [])
       .then(data => {
-        if (!controller.signal.aborted) setItems(Array.isArray(data) ? data.filter(validPhoto) : []);
+        if (!controller.signal.aborted) setItems(Array.isArray(data) ? data.filter(validPhoto).map(withPreviews) : []);
       })
       .catch(() => { if (!controller.signal.aborted) setItems([]); })
       .finally(() => window.clearTimeout(timeout));
@@ -53,7 +60,12 @@ export default function usePhotos() {
 
   const photos = useMemo(() => groupPhotos(items || []), [items]);
   const discard = useCallback(src => {
-    setItems(list => list.filter(photo => photo.src !== src));
+    // An open tab may still have the previous deployment's feed. Fall back
+    // to Instagram if its corresponding preview has disappeared.
+    setItems(list => list.filter(photo => photo.src !== src).map(photo =>
+      photo.displaySrc === src ? { ...photo, displaySrc: photo.src } :
+      photo.thumb === src ? { ...photo, thumb: photo.displaySrc } : photo
+    ));
   }, []);
   return { pending: items === null, photos, discard };
 }

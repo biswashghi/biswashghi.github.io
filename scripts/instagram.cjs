@@ -1,4 +1,6 @@
-const { writeFile } = require('node:fs/promises');
+const { mkdir, writeFile } = require('node:fs/promises');
+const { createHash } = require('node:crypto');
+const sharp = require('sharp');
 const { join } = require('node:path');
 
 const GRAPH = 'https://graph.facebook.com/v27.0/';
@@ -72,12 +74,41 @@ async function getFeed(token, request = fetch) {
   return photos;
 }
 
+// Only the current feed's previews go into the Pages artifact. Never send the
+// Graph token to the image host or save the original photo to the repository.
+async function addPreviews(photos, assets, request = fetch) {
+  const dir = join(assets, 'instagram');
+  await mkdir(dir, { recursive: true });
+  async function render(photo) {
+    const response = await request(photo.src, { redirect: 'error', signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw new Error('Photo unavailable');
+    const input = Buffer.from(await response.arrayBuffer());
+    const id = createHash('sha256').update(input).digest('hex').slice(0, 20);
+    const image = sharp(input).rotate();
+    const { width, height } = await image.clone()
+      .resize(900, 1200, { fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 82 }).toFile(join(dir, id + '.webp'));
+    await image.resize(128, 128).webp({ quality: 78 }).toFile(join(dir, id + '-thumb.webp'));
+    return { ...photo, preview: id, width, height };
+  }
+
+  const result = [];
+  for (let i = 0; i < photos.length; i += 3) {
+    const batch = photos.slice(i, i + 3);
+    // Preserve feed order and the original Instagram link on any CDN failure.
+    result.push(...await Promise.all(batch.map(photo => render(photo).catch(() => photo))));
+  }
+  return result;
+}
+
 async function refresh(token, { local = false } = {}) {
   const photos = await getFeed(token);
-  const json = JSON.stringify(photos);
-  if (json.includes(token)) throw new Error('Unsafe Instagram response.');
-  await writeFile(join(__dirname, '../dist/assets/instagram.json'), json);
-  if (local) await writeFile(join(__dirname, '../src/assets/instagram.json'), json);
+  if (JSON.stringify(photos).includes(token)) throw new Error('Unsafe Instagram response.');
+  const assets = join(__dirname, '../dist/assets');
+  const feed = await addPreviews(photos, assets);
+  console.log('Instagram previews generated:', feed.filter(p => p.preview).length);
+  await writeFile(join(assets, 'instagram.json'), JSON.stringify(feed));
+  if (local) await writeFile(join(__dirname, '../src/assets/instagram.json'), JSON.stringify(photos));
   return photos.length;
 }
 
@@ -89,4 +120,4 @@ if (require.main === module) refresh(process.env.INSTAGRAM_ACCESS_TOKEN, { local
       ? error.message : 'Instagram feed unavailable. Check the account and repository secret.');
     process.exitCode = 1;
   });
-module.exports = { getFeed, photoFromPost, refresh };
+module.exports = { getFeed, photoFromPost, addPreviews, refresh };

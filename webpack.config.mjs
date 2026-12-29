@@ -5,11 +5,32 @@ import HtmlWebpackPlugin from 'html-webpack-plugin';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
 import remarkFigureSizes from './scripts/remark-figure-sizes.mjs';
+import sharp from 'sharp';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const publicPath = process.env.PUBLIC_PATH || '/';
+
+// Produce WebP copies in the build output only. Retain the original served
+// file for downloads, the art viewer and browsers that fall back to src.
+const previews = [160, 400, 800, 1440].map(width => ({
+  context: path.join(__dirname, 'src/assets'),
+  from: '{images,uploads}/**/*.{png,jpg,jpeg,webp,avif}',
+  globOptions: {
+    caseSensitiveMatch: false,
+    ignore: [
+      ...(width > 160 ? ['**/images/projects/**'] : []),
+      ...(width > 800 ? ['**/images/drawing/**'] : []),
+    ],
+  },
+  to: 'assets/previews/[path][name][ext].' + width + '.webp',
+  transform: {
+    transformer: buffer => sharp(buffer).rotate().resize({ width, withoutEnlargement: true })
+      .webp({ quality: width > 400 ? 85 : 80 }).toBuffer(),
+    cache: { keys: { width } },
+  },
+}));
 
 export default {
   entry: './src/index.js',
@@ -27,7 +48,13 @@ export default {
       favicon: './public/ahead.svg',
     }),
     new CopyWebpackPlugin({
+      options: { concurrency: 4 },
       patterns: [
+        ...previews,
+        ...['newsreader', 'dm-sans'].map(name => ({
+          from: 'node_modules/@fontsource-variable/' + name + '/LICENSE',
+          to: 'assets/fonts/' + name + '-LICENSE.txt',
+        })),
         {
           from: 'src/assets',
           to: 'assets',
@@ -69,6 +96,11 @@ export default {
       {
         test: /\.css$/,
         use: ['style-loader', 'css-loader'],
+      },
+      {
+        test: /\.woff2$/,
+        type: 'asset/resource',
+        generator: { filename: 'assets/fonts/[name].[contenthash][ext]' },
       },
       {
         test: /\.(png|jpe?g|gif|svg|webp|avif)$/i,

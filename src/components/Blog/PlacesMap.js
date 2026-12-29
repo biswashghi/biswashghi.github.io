@@ -38,7 +38,7 @@ const PlacesMap = ({ dataset, height = 560 }) => {
     let map;
     let cancelled = false;
 
-    (async () => {
+    const load = async () => {
       try {
         const [leafletModule, dataModule] = await Promise.all([
           import('leaflet'),
@@ -80,10 +80,18 @@ const PlacesMap = ({ dataset, height = 560 }) => {
       } catch (err) {
         if (!cancelled) setStatus('error');
       }
-    })();
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || cancelled) return;
+      observer.disconnect();
+      load();
+    }, { rootMargin: '600px 0px' });
+    observer.observe(canvasRef.current);
 
     return () => {
       cancelled = true;
+      observer.disconnect();
       if (map) map.remove();
     };
   }, [dataset]);

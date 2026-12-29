@@ -1,7 +1,7 @@
 /* Creates files GitHub Pages needs for SPA deep-links. */
 const fs = require('fs');
 const path = require('path');
-const YAML = require('yaml');
+const { metadata } = require('./post-meta-loader.cjs');
 
 const distDir = path.join(__dirname, '..', 'dist');
 const indexHtml = path.join(distDir, 'index.html');
@@ -29,12 +29,8 @@ const postsDir = path.resolve(__dirname, '../src/blog/posts');
 for (const file of fs.readdirSync(postsDir)) {
   if (!file.endsWith('.mdx')) continue;
   const source = fs.readFileSync(path.join(postsDir, file), 'utf8');
-  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source);
-  if (!frontmatter) continue;
-  const post = YAML.parse(frontmatter[1]);
-  if (!post?.slug || !post.title || !post.date || post.draft === true) continue;
-  if (!/^[a-z0-9-]+$/.test(post.slug) || post.slug === 'new') throw new Error(`Invalid blog slug in ${file}`);
-  routes.push(`blog/${post.slug}`);
+  const post = metadata(source, file);
+  if (post) routes.push(`blog/${post.slug}`);
 }
 
 for (const route of routes) {

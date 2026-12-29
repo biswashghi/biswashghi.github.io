@@ -7,6 +7,7 @@ import Modal from '../components/Modal';
 import useAdminCredentials from '../components/Admin/useAdminCredentials';
 import { deletePostFromGitHub } from '../blog/publisher';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { thumbnail } from '../components/imageSizes';
 
 const formatDate = (iso) => {
   return formatIsoDate(iso, { year: 'numeric', month: 'short', day: '2-digit' });
@@ -84,6 +85,7 @@ const BlogIndex = () => {
                   <img
                     className="blog-card__img"
                     src={post.cover.src}
+                    {...thumbnail(post.cover.src)}
                     alt={post.cover.alt || ''}
                     width="260" height="180" loading="lazy"
                     decoding="async"

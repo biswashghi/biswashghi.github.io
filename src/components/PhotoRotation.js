@@ -13,21 +13,25 @@ function Slide({ photo, active, requested, onReady, onError }) {
     if (!requested) return;
     let cancelled = false;
     const image = ref.current;
+    const timeout = setTimeout(() => {
+      cancelled = true;
+      onError(photo.src);
+    }, 18000);
     image.decode().then(() => {
       if (cancelled) return;
       const ratio = image.naturalWidth / image.naturalHeight;
       onReady(old => ({ src: photo.src, ratio, previous: old?.src }));
     }, () => {
-      if (!cancelled) onError(photo.src);
-    });
-    return () => { cancelled = true; };
-  }, [requested, photo.src, onReady, onError]);
+      if (!cancelled) onError(photo.displaySrc);
+    }).finally(() => clearTimeout(timeout));
+    return () => { cancelled = true; clearTimeout(timeout); };
+  }, [requested, photo.src, photo.displaySrc, onReady, onError]);
 
   return (
     <span className={active ? 'rotation-slide active' : 'rotation-slide'} aria-hidden={!active}>
-      <img className="rotation-edges" src={photo.src} alt="" width="500" height="500"
-        decoding="async" referrerPolicy="no-referrer" />
-      <img ref={ref} src={photo.src} alt={photo.caption} width="800" height="640"
+      <img className="rotation-edges" src={photo.displaySrc} alt="" width="500" height="500"
+        fetchPriority="high" decoding="async" referrerPolicy="no-referrer" />
+      <img ref={ref} src={photo.displaySrc} alt={photo.caption} width="800" height="640"
         className={active ? 'rotation-photo current' : 'rotation-photo'} decoding="async"
         fetchPriority="high" referrerPolicy="no-referrer" />
     </span>
@@ -81,21 +85,23 @@ export default function PhotoRotation() {
 
   useEffect(() => {
     if (!ready || paused || hovered || !visible || slides.length < 2) return;
-    // Wait until the first paint and thumbnail loads have settled before
-    // warming one upcoming cover. The rest of the feed stays off the network.
+    // Autoplay advances one slide, while the arrow buttons jump whole posts.
+    const upcoming = (position + 1) % slides.length;
     const warm = setTimeout(() => {
-      if (navigator.connection?.saveData || document.hidden) return;
+      const network = navigator.connection;
+      if (network?.saveData || (network?.effectiveType && network.effectiveType !== '4g') ||
+          network?.downlink < 2 || document.hidden || slides[upcoming].displaySrc === slides[upcoming].src) return;
       const cover = new Image();
       cover.referrerPolicy = 'no-referrer';
       cover.fetchPriority = 'low';
-      cover.src = slides[next].src;
+      cover.src = slides[upcoming].displaySrc;
     }, 2500);
-    const advance = setTimeout(() => setIndex((position + 1) % slides.length), 8000);
+    const advance = setTimeout(() => setIndex(upcoming), 8000);
     return () => {
       clearTimeout(warm);
       clearTimeout(advance);
     };
-  }, [ready, position, next, paused, hovered, visible, slides]);
+  }, [ready, position, paused, hovered, visible, slides]);
 
   const select = i => {
     setPaused(true);

@@ -40,7 +40,9 @@ html { scroll-padding-top: 100px; }
   background: var(--accent); transform: scaleX(0); transform-origin: left;
   transition: transform 260ms var(--ease);
 }
-.nav__link.is-active::after { transform: scaleX(1); }
+.nav__link.is-active::after, .nav__link.is-pending::after { transform: scaleX(1); }
+.nav__link.is-pending::after { opacity: .55; }
+.main[aria-busy="true"] a { cursor: progress; }
 @media (hover: hover) {
   .nav__link:hover::after { transform: scaleX(1); }
 }

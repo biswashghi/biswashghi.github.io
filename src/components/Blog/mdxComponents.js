@@ -2,6 +2,7 @@ import React from 'react';
 import Callout from './Callout';
 import Figure from './Figure';
 import PlacesMap from './PlacesMap';
+import { articleImage } from '../imageSizes';
 
 const isExternalHref = (href) => typeof href === 'string' && /^https?:\/\//i.test(href);
 
@@ -17,7 +18,7 @@ const A = (props) => {
   );
 };
 
-const Img = (props) => <img loading="lazy" decoding="async" {...props} />;
+const Img = (props) => <img loading="lazy" decoding="async" {...articleImage(props.src)} {...props} />;
 
 export const mdxComponents = {
   a: A,

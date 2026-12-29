@@ -1,9 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLoaderData } from 'react-router-dom';
 import { MDXProvider } from '@mdx-js/react';
 
 import { mdxComponents } from '../components/Blog/mdxComponents';
-import { getPostBySlug } from '../blog/posts';
 import { formatIsoDate } from '../blog/date';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
@@ -12,8 +11,7 @@ const formatDate = (iso) => {
 };
 
 const BlogPostPage = () => {
-  const { slug } = useParams();
-  const post = getPostBySlug(slug);
+  const post = useLoaderData();
   useDocumentTitle(post ? post.title : 'Post Not Found');
 
   const article = useRef(null);
@@ -21,10 +19,12 @@ const BlogPostPage = () => {
   useEffect(() => {
     if (!post) return;
     const root = document.documentElement;
+    const bar = document.querySelector('.topbar');
+    if (!bar) return;
     const update = () => {
       const range = root.scrollHeight - root.clientHeight;
       const fraction = range > 0 ? Math.max(0, Math.min(1, window.scrollY / range)) : 0;
-      root.style.setProperty('--reading-progress', fraction);
+      bar.style.setProperty('--reading-progress', fraction);
     };
 
     // The article can change height as images, fonts and maps finish loading.
@@ -37,7 +37,7 @@ const BlogPostPage = () => {
       observer.disconnect();
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
-      root.style.removeProperty('--reading-progress');
+      bar.style.removeProperty('--reading-progress');
     };
   }, [post]);
 

@@ -7,11 +7,13 @@ import useDocumentTitle from '../hooks/useDocumentTitle';
 import PhotoRotation from '../components/PhotoRotation';
 import Arrow from '../components/Arrow';
 import ProjectRow from '../components/Projects/ProjectRow';
+import { thumbnail } from '../components/imageSizes';
 
 export default function Home() {
   useDocumentTitle();
   const latest = posts[0];
   const album = buckets.find(bucket => bucket.drawings.length);
+  const artCover = album && `/assets/images/drawing/${album.drawings[0]}`;
   return (
     <div className="page page--home">
       <section className="lake-intro">
@@ -33,14 +35,14 @@ export default function Home() {
       <div className="side-notes">
         {latest && (
           <Link viewTransition to={`/blog/${latest.slug}`}>
-            {latest.cover?.src && <img width="104" height="84" src={latest.cover.src} alt="" loading="lazy" />}
+            {latest.cover?.src && <img width="104" height="84" src={latest.cover.src} {...thumbnail(latest.cover.src)} alt="" loading="lazy" />}
             <div><span className="overline">Latest writing</span><h2 style={{ viewTransitionName: `post-${latest.slug}` }}>{latest.title}</h2></div>
             <Arrow />
           </Link>
         )}
         {album && (
           <Link viewTransition to="/art">
-            <img width="104" height="84" src={`/assets/images/drawing/${album.drawings[0]}`} alt="" loading="lazy" />
+            <img width="104" height="84" src={artCover} {...thumbnail(artCover)} alt="" loading="lazy" />
             <div><span className="overline">Art</span><h2>{album.title}</h2></div>
             <Arrow />
           </Link>

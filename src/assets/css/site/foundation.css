@@ -1,6 +1,6 @@
 :root {
-  --serif: Newsreader, Georgia, serif;
-  --sans: "DM Sans", system-ui, sans-serif;
+  --serif: "Newsreader Variable", Georgia, serif;
+  --sans: "DM Sans Variable", system-ui, sans-serif;
   --bg: #fbf7f0;
   --paper: rgba(255, 255, 255, 0.78);
   --paper-strong: rgba(255, 255, 255, 0.92);

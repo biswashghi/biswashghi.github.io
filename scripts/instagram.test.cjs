@@ -1,6 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { getFeed, photoFromPost } = require('./instagram.cjs');
+const { mkdtemp, readdir, rm } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const sharp = require('sharp');
+const { getFeed, photoFromPost, addPreviews } = require('./instagram.cjs');
 
 const photo = id => ({
   id: String(id),
@@ -11,6 +15,31 @@ const photo = id => ({
 });
 const ok = data => ({ ok: true, json: async () => data });
 const account = { username: 'photos.by.biswash' };
+
+test('renders bounded previews without saving originals or dropping unavailable photos', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'instagram-test-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const source = await sharp({ create: { width: 1500, height: 2000, channels: 3, background: 'teal' } })
+    .jpeg().toBuffer();
+  const photos = [1, 2, 3].map(id => photoFromPost(photo(id)));
+  const feed = await addPreviews(photos, dir, async (url, options) => {
+    assert.equal(options.headers, undefined);
+    assert.equal(options.redirect, 'error');
+    return { ok: url !== photos[1].src, arrayBuffer: async () => source };
+  });
+  assert.deepEqual(feed.map(p => p.src), photos.map(p => p.src));
+  assert.deepEqual(feed[1], photos[1]);
+  const { preview, width, height } = feed[0];
+  assert.match(preview, /^[a-f0-9]{20}$/);
+  assert.equal(feed[2].preview, preview);
+  assert.equal(width / height, 0.75);
+  assert.ok(width <= 900 && height <= 1200);
+  const files = await readdir(join(dir, 'instagram'));
+  assert.deepEqual(files.sort(), [preview + '-thumb.webp', preview + '.webp']);
+  const thumb = await sharp(join(dir, 'instagram', files[0])).metadata();
+  assert.equal(thumb.width, 128);
+  assert.equal(thumb.height, 128);
+});
 
 test('reads only the linked account, preserves carousel order and fills 30 spots across pages', async () => {
   const paths = [];

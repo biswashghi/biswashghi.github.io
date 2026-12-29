@@ -1,15 +1,37 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
-import { Navigate, NavLink, Outlet, ScrollRestoration, createBrowserRouter, useLocation } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, ScrollRestoration, createBrowserRouter, matchRoutes, useLocation, useNavigation } from 'react-router-dom';
 import AdminSessionProvider from './components/Admin/AdminSessionProvider';
+import { getPostBySlug } from './blog/posts';
 
-const navClassName = ({ isActive }) => `nav__link${isActive ? ' is-active' : ''}`;
+const navClassName = ({ isActive, isPending }) =>
+  `nav__link${isActive ? ' is-active' : ''}${isPending ? ' is-pending' : ''}`;
 const loadRoute = (loader) => async () => {
   const { default: Component } = await loader();
   return { Component };
 };
 
+async function loadArticle({ params }) {
+  const post = getPostBySlug(params.slug);
+  if (!post) return null;
+  const { default: Component } = await post.load();
+  return { ...post, Component };
+}
+
+// Fetch code only for the local link the visitor intends to open. A failed
+// speculative import can be retried normally on navigation.
+function warmRoute(event) {
+  const link = event.target.closest('a[href]');
+  if (!link || link.origin !== location.origin || navigator.connection?.saveData ||
+      link.pathname === location.pathname || link.target || link.hasAttribute('download')) return;
+  const match = matchRoutes(router.routes, link.pathname)?.at(-1);
+  if (!match || match.route.path === '*') return;
+  match.route.lazy?.().catch(() => {});
+  if (match.route.path === 'blog/:slug') getPostBySlug(match.params.slug)?.load().catch(() => {});
+}
+
 const AppShell = () => {
   const { pathname } = useLocation();
+  const navigation = useNavigation();
   const navRef = useRef(null);
   const [navOverflowing, setNavOverflowing] = useState(false);
 
@@ -49,7 +71,13 @@ const AppShell = () => {
   }, [pathname]);
 
   return (
-    <div className="app" data-section={pathname.split('/')[1] || 'home'}>
+    <div className="app" data-section={pathname.split('/')[1] || 'home'}
+      onFocus={warmRoute} onPointerDown={warmRoute}
+      onPointerOver={event => {
+        if (event.pointerType !== 'mouse') return;
+        if (event.relatedTarget instanceof Node && event.target.closest('a')?.contains(event.relatedTarget)) return;
+        warmRoute(event);
+      }}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -82,7 +110,7 @@ const AppShell = () => {
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="main" role="main">
+      <main id="main" tabIndex={-1} className="main" role="main" aria-busy={navigation.state === 'loading'}>
         <Suspense fallback={<div className="route-loading" aria-live="polite">Loading...</div>}>
           <Outlet />
         </Suspense>
@@ -102,12 +130,12 @@ export const router = createBrowserRouter([
       </AdminSessionProvider>
     ),
     children: [
-      { index: true, lazy: loadRoute(() => import('./pages/Home')) },
+      { index: true, lazy: loadRoute(() => import(/* webpackChunkName: "portfolio" */ './pages/Home')) },
       { path: 'resume', lazy: loadRoute(() => import('./pages/Resume')) },
       { path: 'blog', lazy: loadRoute(() => import('./pages/BlogIndex')) },
       { path: 'blog/new', lazy: loadRoute(() => import('./pages/BlogEditor')) },
-      { path: 'blog/:slug', lazy: loadRoute(() => import('./pages/BlogPostPage')) },
-      { path: 'projects', lazy: loadRoute(() => import('./pages/Projects')) },
+      { path: 'blog/:slug', loader: loadArticle, lazy: loadRoute(() => import('./pages/BlogPostPage')) },
+      { path: 'projects', lazy: loadRoute(() => import(/* webpackChunkName: "portfolio" */ './pages/Projects')) },
       { path: 'art', lazy: loadRoute(() => import('./pages/Art')) },
       { path: 'projects/:id', lazy: loadRoute(() => import('./pages/ProjectDetail')) },
       { path: 'photos', lazy: loadRoute(() => import('./pages/Photography')) },
