@@ -17,7 +17,7 @@ export default function Home() {
       <section className="lake-intro">
         <div className="intro-copy">
           <p className="overline">Michigan, USA</p>
-          <h1>I build backend systems. This is everything else.</h1>
+          <h1>I build backend systems. This is <span>everything else.</span></h1>
           <p>I lead engineering on a loyalty platform at Capital One. After work I make games and tools, take photos, and write about my travels.</p>
           <Link viewTransition className="text-link" to="/projects">Explore projects <Arrow /></Link>
         </div>
@@ -28,7 +28,7 @@ export default function Home() {
           <h2>Selected projects</h2>
           <Link viewTransition className="sub-link" to="/projects">See all <Arrow /></Link>
         </div>
-        {featuredProjects.slice(0, 2).map(project => <ProjectRow key={project.id} project={project} />)}
+        {featuredProjects.slice(0, 2).map(project => <ProjectRow heading="h3" key={project.id} project={project} />)}
       </section>
       <div className="side-notes">
         {latest && (

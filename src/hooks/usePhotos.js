@@ -34,13 +34,21 @@ export default function usePhotos() {
   const [items, setItems] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setItems([]);
+    }, 12000);
     fetch('/assets/instagram.json', { signal: controller.signal, cache: 'no-cache' })
       .then(response => response.ok ? response.json() : [])
       .then(data => {
         if (!controller.signal.aborted) setItems(Array.isArray(data) ? data.filter(validPhoto) : []);
       })
-      .catch(() => { if (!controller.signal.aborted) setItems([]); });
-    return () => controller.abort();
+      .catch(() => { if (!controller.signal.aborted) setItems([]); })
+      .finally(() => window.clearTimeout(timeout));
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, []);
 
   const photos = useMemo(() => groupPhotos(items || []), [items]);

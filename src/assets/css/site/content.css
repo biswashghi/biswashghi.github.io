@@ -22,7 +22,6 @@
 }
 
 .page__title {
-  font-family: "Fraunces", ui-serif, Georgia, serif;
   letter-spacing: -0.02em;
   font-size: clamp(1.8rem, 3.6vw, 2.6rem);
   line-height: 1.05;
@@ -69,7 +68,6 @@
 }
 
 .hero__title {
-  font-family: "Fraunces", ui-serif, Georgia, serif;
   margin: 0 0 10px;
   letter-spacing: -0.02em;
   font-size: clamp(2.1rem, 4.4vw, 3.2rem);
@@ -203,7 +201,6 @@
 }
 
 .post__title {
-  font-family: "Fraunces", ui-serif, Georgia, serif;
   letter-spacing: -0.02em;
   font-size: clamp(2.0rem, 4.2vw, 3.0rem);
   line-height: 1.05;
@@ -240,7 +237,6 @@
 
 .prose h2,
 .prose h3 {
-  font-family: "Fraunces", ui-serif, Georgia, serif;
   letter-spacing: -0.01em;
 }
 
@@ -302,8 +298,6 @@
 
 .figure {
   margin: 14px 0;
-  content-visibility: auto;
-  contain-intrinsic-size: 720px;
 }
 
 .figure__img {
@@ -431,7 +425,7 @@
 .admin-tab.is-active {
   background: var(--ink);
   color: var(--paper);
-  box-shadow: 4px 4px 0 var(--yellow);
+  border-color: var(--ink);
 }
 
 .inline-admin-panel {
@@ -523,15 +517,19 @@
 
 .blog-composer__side {
   position: sticky;
-  top: 96px;
+  top: 138px;
   display: grid;
   gap: 12px;
+}
+
+@media (max-height: 840px) {
+  .blog-composer__side { position: static; }
 }
 
 .blog-composer__title {
   min-height: 50px;
   font-size: clamp(1.2rem, 2.1vw, 1.8rem);
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .blog-composer__body {
@@ -545,6 +543,7 @@
 
 .blog-composer__body-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   align-items: center;
@@ -566,7 +565,7 @@
   cursor: pointer;
   font: inherit;
   font-size: 0.82rem;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .segmented-control button:last-child {
@@ -588,7 +587,7 @@
 }
 
 .blog-preview .post__head {
-  margin-bottom: 18px;
+  padding: 0 0 12px;
 }
 
 .blog-preview .post__title {

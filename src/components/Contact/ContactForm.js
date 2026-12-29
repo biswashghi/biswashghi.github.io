@@ -9,17 +9,16 @@ const ContactForm = () => {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormData({
-            ...formData,
-            [name]: value
-        });
+        e.target.setCustomValidity(value && !value.trim() ? 'Enter more than spaces.' : '');
+        setFormData({ ...formData, [name]: value });
     };
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        const subject = encodeURIComponent(`Website note from ${formData.name}`);
+        const name = formData.name.trim();
+        const subject = encodeURIComponent(`Website note from ${name}`);
         const body = encodeURIComponent(
-            `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
+            `Name: ${name}\nEmail: ${formData.email}\n\n${formData.message}`
         );
         window.location.href = `mailto:ghi.biswash@gmail.com?subject=${subject}&body=${body}`;
     };
@@ -33,6 +32,7 @@ const ContactForm = () => {
                     type="text"
                     id="name"
                     name="name"
+                    autoComplete="name"
                     value={formData.name}
                     onChange={handleChange}
                     required
@@ -45,6 +45,7 @@ const ContactForm = () => {
                     type="email"
                     id="email"
                     name="email"
+                    autoComplete="email"
                     value={formData.email}
                     onChange={handleChange}
                     required
@@ -61,9 +62,6 @@ const ContactForm = () => {
                     required
                 />
             </div>
-            <p className="muted form__hint">
-                Submitting opens your default email app with these details filled in.
-            </p>
             <button className="button" type="submit">Compose email</button>
         </form>
     );

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MDXProvider } from '@mdx-js/react';
 
@@ -15,6 +15,31 @@ const BlogPostPage = () => {
   const { slug } = useParams();
   const post = getPostBySlug(slug);
   useDocumentTitle(post ? post.title : 'Post Not Found');
+
+  const article = useRef(null);
+
+  useEffect(() => {
+    if (!post) return;
+    const root = document.documentElement;
+    const update = () => {
+      const range = root.scrollHeight - root.clientHeight;
+      const fraction = range > 0 ? Math.max(0, Math.min(1, window.scrollY / range)) : 0;
+      root.style.setProperty('--reading-progress', fraction);
+    };
+
+    // The article can change height as images, fonts and maps finish loading.
+    const observer = new ResizeObserver(update);
+    observer.observe(article.current);
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      root.style.removeProperty('--reading-progress');
+    };
+  }, [post]);
 
   if (!post) {
     return (
@@ -33,7 +58,7 @@ const BlogPostPage = () => {
   }
 
   return (
-    <article className="post">
+    <article className="post" ref={article}>
       <header className="post__head">
         <p className="post__kicker">
           <Link viewTransition to="/blog" className="post__back">
@@ -48,7 +73,7 @@ const BlogPostPage = () => {
         {post.excerpt ? <p className="post__lede">{post.excerpt}</p> : null}
       </header>
 
-      <div className="post__body card">
+      <div className="post__body card prose">
         <MDXProvider components={mdxComponents}>
           <post.Component components={mdxComponents} />
         </MDXProvider>

@@ -29,6 +29,7 @@ const Admin = () => {
       setTokenError('');
       return;
     }
+    setMe(null);
     let cancelled = false;
     (async () => {
       try {
@@ -57,12 +58,25 @@ const Admin = () => {
       </header>
 
       <div className="admin-tabs" role="tablist" aria-label="Admin sections">
-        {adminTabs.map((tab) => (
+        {adminTabs.map((tab, index) => (
           <button
             key={tab.id}
             className={`admin-tab${activeTab === tab.id ? ' is-active' : ''}`}
             type="button"
             role="tab"
+            tabIndex={activeTab === tab.id ? 0 : -1}
+            onKeyDown={event => {
+              const next = {
+                ArrowLeft: (index + adminTabs.length - 1) % adminTabs.length,
+                ArrowRight: (index + 1) % adminTabs.length,
+                Home: 0,
+                End: adminTabs.length - 1,
+              }[event.key];
+              if (!Number.isInteger(next)) return;
+              event.preventDefault();
+              setActiveTab(adminTabs[next].id);
+              event.currentTarget.parentElement.children[next].focus();
+            }}
             aria-selected={activeTab === tab.id}
             aria-controls={`admin-panel-${tab.id}`}
             id={`admin-tab-${tab.id}`}

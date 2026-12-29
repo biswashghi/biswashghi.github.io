@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 580" width="800" height="580" fill="none">
+  <title>Releasing Novel Tracker on a shared host</title>
+  <desc>Caddy routes traffic over vps-edge. Novel Tracker’s API and sign-in service can reach its private PostgreSQL database. Other apps keep running outside this release.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.3" fill="#77939e" opacity=".32"/>
+    </pattern>
+    <g id="server" stroke="currentColor" stroke-linejoin="round" stroke-width="3.5">
+      <rect x="-26" y="-22" width="52" height="17" rx="4"/>
+      <rect x="-26" y="5" width="52" height="17" rx="4"/>
+      <path d="M11-13.5h5M11 13.5h5" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="800" height="580" fill="#112e3e"/>
+  <rect width="800" height="580" fill="url(#grid)"/>
+  <g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M400 124V175H172Q156 175 156 191V265m-10-12 10 12 10-12" stroke="#91b9c5"/>
+    <path d="M400 175H526Q542 175 542 191V227m-10-12 10 12 10-12" stroke="#ffad79"/>
+    <rect x="229" y="36" width="342" height="88" rx="17" fill="#1d4354" stroke="#91b9c5" stroke-width="2"/>
+    <path d="M279 59V82M279 75L260 95M279 75L298 95" stroke="#a4e6dc"/>
+    <g fill="#1d4354" stroke="#a4e6dc">
+      <circle cx="279" cy="61" r="6"/><circle cx="260" cy="96" r="6"/><circle cx="298" cy="96" r="6"/>
+    </g>
+    <rect x="307" y="151" width="186" height="48" rx="9" fill="#112e3e"/>
+    <rect x="34" y="272" width="244" height="204" rx="20" fill="#193c4c" stroke="#7098a7" stroke-width="2"/>
+    <use href="#server" x="156" y="327" color="#b9d6df"/>
+    <rect x="318" y="234" width="448" height="310" rx="22" fill="#233b42" stroke="#ffad79" stroke-dasharray="10 9" stroke-width="2.5"/>
+    <path d="M439 378V401Q439 412 450 412H634Q645 412 645 401V378M542 412V445" stroke="#a4e6dc"/>
+    <rect x="349" y="308" width="180" height="70" rx="11" fill="#ffbc92"/>
+    <rect x="555" y="308" width="180" height="70" rx="11" fill="#ffbc92"/>
+    <rect x="349" y="445" width="386" height="70" rx="11" fill="#143b43" stroke="#8fd1c8" stroke-width="2"/>
+    <g stroke="#a4e6dc" stroke-width="3">
+      <rect x="385" y="476" width="26" height="20" rx="3"/>
+      <path d="M390 476V470a8 8 0 0 1 16 0V476"/>
+    </g>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="#fffaf2" text-anchor="middle">
+    <text x="430" y="91">Caddy proxy</text>
+    <text x="400" y="184" font-family="monospace" font-size="29" font-weight="normal" fill="#b9d6df">vps-edge</text>
+    <text x="156" y="399">Other apps</text>
+    <text x="156" y="440" font-size="28" font-weight="normal" fill="#a4e6dc">Unchanged</text>
+    <text x="542" y="283" fill="#ffbc92">Novel Tracker</text>
+    <text x="439" y="354" fill="#162f39">API</text>
+    <text x="645" y="354" fill="#162f39">Sign-in</text>
+    <text x="564" y="490" font-size="29" fill="#c6f0e9">Private PostgreSQL</text>
+  </g>
+</svg>

@@ -117,7 +117,7 @@ export default function PhotoRotation() {
       <div className="rotation-frame" ref={frame} aria-busy={!ready}
         style={{ '--album-ratio': shown?.ratio }}>
         <Link {...swipe} viewTransition to="/photos" className="rotation-link" aria-label="Browse photography"
-          onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+          onPointerEnter={event => setHovered(event.pointerType === 'mouse')} onPointerLeave={() => setHovered(false)}>
           {[outgoing, current, !ready && target].map(photo => photo && (
             <Slide key={photo.src} photo={photo} active={photo === current}
               requested={photo === target && !ready} onReady={setShown} onError={discard} />

@@ -27,10 +27,10 @@ const Art = () => {
         </div>
       </header>
 
-      <div className="filters" role="group" aria-label="Drawing collections">
+      <div className="art-collections" role="group" aria-label="Drawing collections">
         {buckets.map((entry, index) => (
           <button key={entry.title} type="button" aria-pressed={index === active} onClick={() => setActive(index)}>
-            {entry.title}
+            {entry.shortTitle || entry.title}
           </button>
         ))}
       </div>

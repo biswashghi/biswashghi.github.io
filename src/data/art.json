@@ -1,6 +1,7 @@
 [
   {
     "title": "Architecture Class Studies",
+    "shortTitle": "Architecture",
     "description": "Studies of objects and buildings from different perspectives.",
     "drawings": [
       "architecture/01-block-studies.jpeg",
@@ -25,6 +26,7 @@
   },
   {
     "title": "Sketchbook Fragments",
+    "shortTitle": "Sketchbook",
     "description": "Loose studies and remaining pieces from the archive.",
     "drawings": [
       "01-sketchbook.jpeg",

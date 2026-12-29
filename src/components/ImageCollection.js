@@ -39,15 +39,17 @@ function PhotoTile({ items, start, open, onError }) {
 }
 
 export default function ImageCollection({ items, onError, preserveAspectRatio = false }) {
-  const [index, setIndex] = useState(null);
+  const [selectedSrc, setSelectedSrc] = useState(null);
   const modal = useRef(null);
+  const index = selectedSrc ? items.findIndex(entry => entry.src === selectedSrc) : -1;
   const item = items[index];
+  const open = i => setSelectedSrc(items[i].src);
   const select = nextIndex => {
     // A focused thumbnail can disappear when stepping out of a carousel.
     if (modal.current.querySelector('.album-thumbnails :focus')) {
       modal.current.focus({ preventScroll: true });
     }
-    setIndex(nextIndex);
+    open(nextIndex);
   };
 
   const adjacentImage = delta => (index + delta + items.length) % items.length;
@@ -65,21 +67,24 @@ export default function ImageCollection({ items, onError, preserveAspectRatio = 
         {preserveAspectRatio ? (
           <PhotoRows>
             {items.flatMap((entry, i) => entry.albumIndex === 0 ? [
-              <PhotoTile key={entry.src} items={items} start={i} open={setIndex} onError={onError} />
+              <PhotoTile key={entry.src} items={items} start={i} open={open} onError={onError} />
             ] : [])}
           </PhotoRows>
         ) : items.map((entry, i) => (
-          <button key={entry.src} type="button" onClick={() => setIndex(i)} aria-label={`Open ${entry.caption}`}>
+          <button key={entry.src} type="button" onClick={() => open(i)} aria-label={`Open ${entry.caption}`}>
             <img src={entry.src} alt={entry.caption} loading="lazy" decoding="async"
               width="600" height="660" referrerPolicy="no-referrer" />
           </button>
         ))}
       </div>
-      <dialog className="lightbox" ref={modal} aria-label="Image viewer" onClose={() => setIndex(null)}
+      <dialog className="lightbox" ref={modal} aria-label="Image viewer" onClose={event => { if (!event.currentTarget.open) setSelectedSrc(null); }}
         onClick={event => { if (event.target === modal.current) modal.current.close(); }}
         onKeyDown={event => {
-          if (event.key === 'ArrowRight') step(1);
-          if (event.key === 'ArrowLeft') step(-1);
+          if (!item || event.altKey || event.ctrlKey || event.metaKey) return;
+          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            event.preventDefault();
+            step(event.key === 'ArrowRight' ? 1 : -1);
+          }
         }}>
         {item && (
           <div>
@@ -92,7 +97,7 @@ export default function ImageCollection({ items, onError, preserveAspectRatio = 
                 ref={item.albumSize > 1 ? trackAlbumImage : null}
                 referrerPolicy="no-referrer" onError={() => onError?.(item.src)}
                 {...(preserveAspectRatio ? swipe : {})} />
-              <AlbumThumbnails items={items} index={index} select={setIndex} onError={onError} />
+              <AlbumThumbnails items={items} index={index} select={select} onError={onError} />
             </div>
             <div className="viewer-controls">
               <button type="button" aria-label={item.albumSize ? 'Previous post' : 'Previous image'} onClick={() => step(-1)}><Arrow back /></button>

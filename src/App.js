@@ -22,25 +22,34 @@ const AppShell = () => {
       setNavOverflowing(hasMore);
     };
 
-    const active = nav.querySelector('[aria-current="page"]');
-    if (active) {
-      const item = active.getBoundingClientRect();
-      const row = nav.getBoundingClientRect();
-      if (item.right > row.right - 48 || item.left < row.left) {
-        nav.scrollLeft += item.left - row.left - 18;
+    // Keep keyboard focus and the current page clear of the right-edge fade.
+    const reveal = () => {
+      const item = nav.querySelector(':focus-visible') || nav.querySelector('[aria-current="page"]');
+      if (item && nav.scrollWidth > nav.clientWidth) {
+        const link = item.getBoundingClientRect();
+        const row = nav.getBoundingClientRect();
+        if (link.left < row.left + 10) nav.scrollLeft += link.left - row.left - 18;
+        else if (link.right > row.right - 56) nav.scrollLeft += link.right - row.right + 56;
       }
-    }
-    updateOverflow();
+      updateOverflow();
+    };
+
+    const observer = new ResizeObserver(reveal);
+    observer.observe(nav);
+    // Web fonts can change link widths without resizing the nav itself.
+    for (const link of nav.children) observer.observe(link);
+    reveal();
+    nav.addEventListener('focusin', reveal);
     nav.addEventListener('scroll', updateOverflow, { passive: true });
-    window.addEventListener('resize', updateOverflow);
     return () => {
+      observer.disconnect();
+      nav.removeEventListener('focusin', reveal);
       nav.removeEventListener('scroll', updateOverflow);
-      window.removeEventListener('resize', updateOverflow);
     };
   }, [pathname]);
 
   return (
-    <div className="app">
+    <div className="app" data-section={pathname.split('/')[1] || 'home'}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -54,24 +63,26 @@ const AppShell = () => {
             <span className="brand__name">Biswash Ghimire</span>
           </NavLink>
 
-          <nav
-            className={`nav${navOverflowing ? ' nav--overflowing' : ''}`}
-            aria-label="Primary"
-            ref={navRef}
-          >
-            {[
-              ['/', 'Home'], ['/projects', 'Projects'], ['/photos', 'Photos'],
-              ['/blog', 'Writing'], ['/art', 'Art'], ['/resume', 'Résumé'], ['/contact', 'Contact'],
-            ].map(([to, label]) => (
-              <NavLink key={to} viewTransition to={to} end={to === '/'} className={navClassName}>
-                {label}
-              </NavLink>
-            ))}
-          </nav>
+          <div className="nav-frame">
+            <nav
+              className={`nav${navOverflowing ? ' nav--overflowing' : ''}`}
+              aria-label="Primary"
+              ref={navRef}
+            >
+              {[
+                ['/', 'Home'], ['/projects', 'Projects'], ['/photos', 'Photos'],
+                ['/blog', 'Writing'], ['/art', 'Art'], ['/resume', 'Résumé'], ['/contact', 'Contact'],
+              ].map(([to, label]) => (
+                <NavLink key={to} viewTransition to={to} end={to === '/'} className={navClassName}>
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+          </div>
         </div>
       </header>
 
-      <main id="main" className="main" role="main">
+      <main id="main" tabIndex={-1} className="main" role="main">
         <Suspense fallback={<div className="route-loading" aria-live="polite">Loading...</div>}>
           <Outlet />
         </Suspense>

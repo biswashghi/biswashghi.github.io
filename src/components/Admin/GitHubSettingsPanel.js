@@ -4,9 +4,9 @@ import AdminStatus from './AdminStatus';
 import { idleStatus } from './adminUtils';
 
 const GitHubSettingsPanel = ({
-  repoFull,
+  repoFull: savedRepo,
   setRepoFull,
-  token,
+  token: savedToken,
   setToken,
   clearToken,
   me,
@@ -14,30 +14,26 @@ const GitHubSettingsPanel = ({
   tokenError,
   setTokenError,
 }) => {
+  const [repoFull, editRepo] = useState(savedRepo);
+  const [token, editToken] = useState(savedToken);
   const [status, setStatus] = useState(idleStatus);
   const repoHint = useMemo(() => adminStorage.DEFAULT_REPO, []);
 
-  const save = async () => {
-    setStatus(idleStatus);
-    setRepoFull(repoFull.trim());
-    setToken(token);
-
-    if (!token) {
-      setStatus({ state: 'ok', message: 'Saved repo. Token is empty.' });
+  const save = () => {
+    const repo = repoFull.trim();
+    if (!/^[^/\s]+\/[^/\s]+$/.test(repo)) {
+      setStatus({ state: 'error', message: 'Repo must be in the form owner/repo.' });
       return;
     }
-
-    try {
-      const user = await ghFetch('https://api.github.com/user', token);
-      setMe(user);
-      setStatus({ state: 'ok', message: 'Saved. Token validated successfully.' });
-    } catch (e) {
-      setMe(null);
-      setStatus({ state: 'error', message: e.message || 'Token validation failed' });
-    }
+    editRepo(repo);
+    editToken(token.trim());
+    setRepoFull(repo);
+    setToken(token.trim());
+    setStatus({ state: 'ok', message: token.trim() ? 'Settings saved.' : 'Saved repo. Token is empty.' });
   };
 
   const clear = () => {
+    editToken('');
     clearToken();
     setMe(null);
     setTokenError('');
@@ -113,7 +109,7 @@ const GitHubSettingsPanel = ({
             id="repo"
             className="field__input"
             value={repoFull}
-            onChange={(e) => setRepoFull(e.target.value)}
+            onChange={(e) => { editRepo(e.target.value); setStatus(idleStatus); }}
             placeholder="owner/repo"
           />
           <p className="muted admin-help">
@@ -130,7 +126,7 @@ const GitHubSettingsPanel = ({
             className="field__input"
             type="password"
             value={token}
-            onChange={(e) => setToken(e.target.value)}
+            onChange={(e) => { editToken(e.target.value); setStatus(idleStatus); }}
             placeholder="github_pat_..."
             autoComplete="off"
             spellCheck="false"
@@ -139,8 +135,8 @@ const GitHubSettingsPanel = ({
             Required permissions: repository <code>Contents</code> = Read and write. Kept only for this browser
             session and cleared when the session ends.
           </p>
-          {me ? <p className="admin-ok">Signed in as <strong>{me.login}</strong>.</p> : null}
-          {tokenError ? <p className="admin-err">Token error: {tokenError}</p> : null}
+          {me && token === savedToken ? <p className="admin-ok">Signed in as <strong>{me.login}</strong>.</p> : null}
+          {tokenError && token === savedToken ? <p className="admin-err">Token error: {tokenError}</p> : null}
         </div>
 
         <div className="admin-actions">

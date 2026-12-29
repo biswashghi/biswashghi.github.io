@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
+import { safeFilename } from '../../blog/publisher';
 import Callout from './Callout';
 import Figure from './Figure';
 
@@ -22,7 +23,7 @@ const renderInline = (text) => {
     if (match.index > last) parts.push(text.slice(last, match.index));
     if (match[1]) {
       parts.push(
-        <a key={`${match.index}-a`} href={match[2]}>
+        <a key={`${match.index}-a`} href={match[2]} target="_blank" rel="noopener noreferrer">
           {match[1]}
         </a>
       );
@@ -112,26 +113,17 @@ const renderPreviewBody = (body, resolveSrc) => {
 };
 
 const BlogPreview = ({ title, date, excerpt, coverAlt, coverFile, body, extraFiles }) => {
-  const objectUrls = useMemo(() => {
-    const entries = [];
-    if (coverFile) entries.push([coverFile.name, URL.createObjectURL(coverFile)]);
-    for (const file of extraFiles || []) entries.push([file.name, URL.createObjectURL(file)]);
-    return entries;
+  const [srcMap, setSrcMap] = useState(new Map());
+
+  useLayoutEffect(() => {
+    const files = [coverFile, ...(extraFiles || [])].filter(Boolean);
+    const entries = files.map(file => [safeFilename(file.name), URL.createObjectURL(file)]);
+    setSrcMap(new Map(entries));
+    return () => entries.forEach(([, url]) => URL.revokeObjectURL(url));
   }, [coverFile, extraFiles]);
 
-  useEffect(() => {
-    return () => {
-      objectUrls.forEach(([, url]) => URL.revokeObjectURL(url));
-    };
-  }, [objectUrls]);
-
-  const srcMap = useMemo(() => new Map(objectUrls), [objectUrls]);
-  const resolveSrc = (src) => {
-    const filename = String(src || '').split('/').pop();
-    return srcMap.get(filename) || src;
-  };
-
-  const coverSrc = coverFile ? srcMap.get(coverFile.name) : '';
+  const resolveSrc = src => srcMap.get(safeFilename(String(src || '').split('/').pop())) || src;
+  const coverSrc = coverFile && srcMap.get(safeFilename(coverFile.name));
 
   return (
     <article className="post blog-preview">

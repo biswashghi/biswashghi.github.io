@@ -16,8 +16,8 @@ export default function ProjectDetail() {
   return (
     <article className="page project-detail">
       <Link viewTransition to="/projects" className="back"><Arrow back /> All projects</Link>
-      <ProjectCard {...project} />
-      <Link viewTransition className="next-link" to={`/projects/${next.id}`}>
+      <ProjectCard key={id} {...project} />
+      <Link className="next-link" to={`/projects/${next.id}`}>
         <span>Next project</span> {next.title} <Arrow />
       </Link>
     </article>

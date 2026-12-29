@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { publishArtImageToGitHub, WEB_SAFE_IMAGE_ACCEPT } from '../../blog/publisher';
 import AdminStatus from './AdminStatus';
 import { artBuckets, filenameFromFile, idleStatus } from './adminUtils';
@@ -9,6 +9,7 @@ const NEW_BUCKET_VALUE = '__new_art_bucket__';
 const ArtUploadPanel = ({ repoFull, token }) => {
   const [artBucket, setArtBucket] = useState(artBuckets[0]);
   const [newBucketTitle, setNewBucketTitle] = useState('');
+  const fileInput = useRef(null);
   const [artFile, setArtFile] = useState(null);
   const [artFilename, setArtFilename] = useState('');
   const [artStatus, setArtStatus] = useState(idleStatus);
@@ -49,6 +50,8 @@ const ArtUploadPanel = ({ repoFull, token }) => {
         message: `Uploaded ${result.imagePath} and updated the art archive. GitHub Pages will refresh after deploy.`,
       });
       setArtFile(null);
+      setArtFilename('');
+      fileInput.current.value = '';
       if (artBucket === NEW_BUCKET_VALUE) setNewBucketTitle('');
     } catch (e) {
       setArtStatus({ state: 'error', message: e.message || 'Art upload failed.' });
@@ -85,6 +88,7 @@ const ArtUploadPanel = ({ repoFull, token }) => {
             </label>
             <input
               id="art-file"
+              ref={fileInput}
               className="field__input"
               type="file"
               accept={WEB_SAFE_IMAGE_ACCEPT}
@@ -120,7 +124,8 @@ const ArtUploadPanel = ({ repoFull, token }) => {
             id="art-filename"
             className="field__input"
             value={artFilename}
-            onChange={(e) => setArtFilename(artFilenameFromFile({ name: e.target.value }))}
+            onChange={(e) => setArtFilename(e.target.value)}
+            onBlur={() => setArtFilename(artFilename.trim() ? artFilenameFromFile({ name: artFilename }) : '')}
             placeholder="new-drawing.jpeg"
           />
           <p className="muted admin-help">

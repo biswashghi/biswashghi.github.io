@@ -11,6 +11,7 @@ const wawoff2 = require('wawoff2');
 const OUTPUT_PATH = path.join(__dirname, '..', 'public', 'resume.pdf');
 const MARGIN = 42;
 const GAP = 22;
+const LINE_GAP = 0.2;
 const COLOR = { text: '#182632', muted: '#53616b', accent: '#275c68', rule: '#b6c6cc' };
 const FONT_FILES = {
   Lato: 'node_modules/@fontsource/lato/files/lato-latin-400-normal.woff2',
@@ -36,10 +37,10 @@ const bulletPriority = (bullet) => typeof bullet === 'string' ? 2 : bullet.prior
 const entryBullets = (entry) => [...(entry.bullets || []), ...(entry.groups || []).flatMap((group) => group.bullets || [])];
 
 const textHeight = (doc, text, width, size = 10.5, font = 'Lato') =>
-  doc.font(font).fontSize(size).heightOfString(text, { width, lineGap: 0.8 });
+  doc.font(font).fontSize(size).heightOfString(text, { width, lineGap: LINE_GAP });
 
 const writeText = (doc, text, left, top, width, size = 10.5, font = 'Lato', color = COLOR.text, options = {}) => {
-  doc.font(font).fontSize(size).fillColor(color).text(text, left, top, { width, lineGap: 0.8, ...options });
+  doc.font(font).fontSize(size).fillColor(color).text(text, left, top, { width, lineGap: LINE_GAP, ...options });
   return doc.y;
 };
 
@@ -79,7 +80,7 @@ const bulletLine = (doc, bullet, left = MARGIN, width = contentWidth(doc), size 
   const top = doc.y;
   writeText(doc, '\u2022', left, top, 8, size);
   writeText(doc, text, left + 12, top, width - 12, size);
-  doc.y += 2.5;
+  doc.y += 2;
 };
 
 const renderEntries = (doc, entries) => {
@@ -155,7 +156,7 @@ const renderCredentials = (doc, resume) => {
 const buildDoc = (resume, fonts) => {
   const doc = new PDFDocument({
     size: 'LETTER',
-    margins: { top: 34, left: MARGIN, right: MARGIN, bottom: 35 },
+    margins: { top: 30, left: MARGIN, right: MARGIN, bottom: 30 },
     bufferPages: true,
     info: { Title: `${resume.profile.name} - Resume`, Author: resume.profile.name },
   });

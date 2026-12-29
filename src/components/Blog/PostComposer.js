@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   isValidSlug,
+  isValidDate,
   safeFilename,
   slugify,
   todayLocalIsoDate,
@@ -15,7 +16,8 @@ const PostComposer = ({ onPublished }) => {
   const { repoFull, token } = useAdminCredentials();
 
   const [title, setTitle] = useState('');
-  const [slug, setSlug] = useState('');
+  const [customSlug, setCustomSlug] = useState(null);
+  const slug = customSlug ?? slugify(title);
   const [date, setDate] = useState(todayLocalIsoDate());
   const [excerpt, setExcerpt] = useState('');
   const [coverAlt, setCoverAlt] = useState('');
@@ -27,12 +29,6 @@ const PostComposer = ({ onPublished }) => {
   const [status, setStatus] = useState({ state: 'idle', message: '' });
   const [mode, setMode] = useState('write');
   const bodyRef = useRef(null);
-
-  useEffect(() => {
-    if (!title) return;
-    if (slug) return;
-    setSlug(slugify(title));
-  }, [title, slug]);
 
   const mdxPath = useMemo(() => (slug ? `src/blog/posts/${slug}.mdx` : 'src/blog/posts/<slug>.mdx'), [slug]);
 
@@ -79,12 +75,16 @@ const PostComposer = ({ onPublished }) => {
       setStatus({ state: 'error', message: 'Title is required.' });
       return;
     }
-    if (!slug.trim() || !isValidSlug(slug.trim())) {
+    if (!isValidSlug(slug)) {
       setStatus({ state: 'error', message: 'Slug must be lowercase and use only letters, numbers, and hyphens.' });
       return;
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) {
-      setStatus({ state: 'error', message: 'Date must be YYYY-MM-DD.' });
+    if (!isValidDate(date)) {
+      setStatus({ state: 'error', message: 'Use a valid calendar date in YYYY-MM-DD format.' });
+      return;
+    }
+    if (slug === 'new') {
+      setStatus({ state: 'error', message: 'Choose a different slug. “new” opens the writing desk.' });
       return;
     }
     if (!excerpt.trim()) {
@@ -146,6 +146,7 @@ const PostComposer = ({ onPublished }) => {
               <button
                 className={mode === 'write' ? 'is-active' : ''}
                 type="button"
+                aria-pressed={mode === 'write'}
                 onClick={() => setMode('write')}
               >
                 Write
@@ -153,6 +154,7 @@ const PostComposer = ({ onPublished }) => {
               <button
                 className={mode === 'preview' ? 'is-active' : ''}
                 type="button"
+                aria-pressed={mode === 'preview'}
                 onClick={() => setMode('preview')}
               >
                 Preview
@@ -232,7 +234,8 @@ const PostComposer = ({ onPublished }) => {
             id="pc-slug"
             className="field__input"
             value={slug}
-            onChange={(e) => setSlug(slugify(e.target.value))}
+            onChange={(e) => setCustomSlug(e.target.value)}
+            onBlur={() => setCustomSlug(customSlug?.trim() ? slugify(customSlug) : null)}
             placeholder="my-post-title"
           />
           <p className="muted admin-help">

@@ -1,0 +1,228 @@
+.story {
+  --tone: #924122;
+  --rule: 1px solid var(--border);
+  --space: clamp(38px, 5vw, 68px);
+  --gap: clamp(32px, 6vw, 86px);
+}
+.story[data-story='novel-tracker'] {
+  --tone: #146568;
+}
+.story[data-story='vps-deploy'] {
+  --tone: #315d88;
+}
+.story-first,
+.story-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  column-gap: var(--gap);
+  row-gap: 26px;
+  align-items: center;
+  padding-block: var(--space);
+}
+.story-first {
+  padding-top: 10px;
+}
+.story .overline {
+  color: var(--tone);
+  margin: 0 0 17px;
+}
+.story .project-title {
+  font-size: clamp(3rem, 5.8vw, 5.15rem);
+  text-wrap: balance;
+}
+.story .project-title::after {
+  content: '.';
+  color: var(--orange, #db522a);
+}
+.story[data-story='personal-site'] .project-title {
+  font-size: clamp(2.85rem, 4.85vw, 4.3rem);
+}
+.story-lede {
+  max-width: 42ch;
+  color: var(--muted);
+  font-size: clamp(1.05rem, 1.45vw, 1.23rem);
+  line-height: 1.56;
+  margin: 18px 0 24px;
+}
+.story-links {
+  display: flex;
+  align-items: center;
+  gap: 10px 19px;
+  flex-wrap: wrap;
+}
+.story-link,
+.story-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 0.96rem;
+  min-height: 40px;
+}
+.story-link {
+  color: var(--tone);
+}
+.story-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.26em;
+}
+.story-action {
+  gap: 15px;
+  padding: 12px 19px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: white;
+}
+.story-action:hover {
+  background: var(--tone);
+}
+.story-stores {
+  margin-top: 16px;
+  gap: 0 16px;
+}
+.story-stores .story-link {
+  font-size: 0.92rem;
+  gap: 3px;
+}
+.story-links a[target] .arrow {
+  transform: rotate(-45deg);
+  width: 16px;
+}
+.story-links a[target]:hover .arrow {
+  transform: translate(2px, -2px) rotate(-45deg);
+}
+.story-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #163c331c;
+}
+.story-row {
+  border-top: var(--rule);
+  padding-block: clamp(36px, 4vw, 54px);
+  align-items: start;
+}
+.story-row:last-child {
+  padding-bottom: 0;
+}
+.story-row .overline {
+  margin-bottom: 11px;
+}
+.story-row h2 {
+  margin: 0;
+  font: 500 clamp(2rem, 3.25vw, 2.9rem)/1.08 var(--serif);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.story-copy p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.66;
+  font-size: 1.055rem;
+}
+.story-copy p + p {
+  margin-top: 1em;
+  color: var(--ink);
+}
+.story-example {
+  margin: 24px 0 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--tone);
+  max-width: 398px;
+}
+.story-example > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.story-example > div + div {
+  margin-top: 7px;
+}
+.story-example dt {
+  color: var(--muted);
+}
+.story-example dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.story-snippet {
+  margin-top: 22px;
+  max-width: 398px;
+  border-left: 2px solid var(--tone);
+  padding: 4px 0 4px 16px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.story-snippet code {
+  display: block;
+  margin-top: 5px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--tone);
+  font: 500 clamp(0.82rem, 4vw, 0.91rem)/1.55 ui-monospace, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .story-first,
+  .story-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+  }
+  .story-first {
+    padding-top: 0;
+  }
+  .story-lede,
+  .story-copy p {
+    max-width: 66ch;
+  }
+  .story-art {
+    max-width: 640px;
+    justify-self: center;
+  }
+  .story-example {
+    margin-top: 18px;
+  }
+}
+@media (max-width: 540px) {
+  .story .overline {
+    margin-bottom: 10px;
+  }
+  .story-lede {
+    margin: 12px 0 18px;
+  }
+  .story-links {
+    gap: 4px 14px;
+  }
+  .story-action,
+  .story-link {
+    font-size: 0.91rem;
+  }
+  .story-stores {
+    margin-top: 7px;
+  }
+  .story-action {
+    padding-inline: 14px;
+  }
+  .story-copy p {
+    font-size: 1rem;
+  }
+  .story-example > div {
+    font-size: 0.89rem;
+  }
+  .story + .next-link {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+  }
+  .story + .next-link span {
+    grid-column: 1/-1;
+    font-size: 0.9rem;
+  }
+}

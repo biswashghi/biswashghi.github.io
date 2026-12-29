@@ -2,13 +2,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Arrow from '../Arrow';
 
-export default function ProjectRow({ project }) {
+export default function ProjectRow({ project, heading: Heading = 'h2' }) {
   const image = project.icon || project.gallery?.[0].src;
   return (
-    <Link viewTransition className="work-row" to={`/projects/${project.id}`}>
+    <Link viewTransition className="work-row" data-category={project.category} to={`/projects/${project.id}`}>
       {image && <img className="work-icon" style={{ viewTransitionName: `artwork-${project.id}` }} width="72" height="72" src={image} alt="" />}
       <div>
-        <h3>{project.title}</h3>
+        <Heading className="work-title">{project.title}</Heading>
         <p>{project.blurb || project.description}</p>
       </div>
       <span className="work-category">{project.category}</span>

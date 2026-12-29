@@ -4,6 +4,7 @@ import CopyWebpackPlugin from 'copy-webpack-plugin';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
+import remarkFigureSizes from './scripts/remark-figure-sizes.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,6 +55,7 @@ export default {
               remarkPlugins: [
                 remarkFrontmatter,
                 [remarkMdxFrontmatter, { name: 'meta' }],
+                remarkFigureSizes,
               ],
             },
           },
