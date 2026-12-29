@@ -18,13 +18,12 @@ const BlogEditor = () => {
           </div>
           <div className="page__actions">
             <Link className="button button--ghost" to="/blog">
-              Back to blog
+              Back to writing
             </Link>
           </div>
         </div>
         <p className="page__lede">
-          Draft the post, attach images, and publish directly to GitHub when it is ready. The site will rebuild after the
-          commit lands.
+          Draft the post, attach images, and publish directly to GitHub when it is ready. The site will update automatically after publishing.
         </p>
       </header>
 

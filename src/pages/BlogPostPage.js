@@ -50,7 +50,7 @@ const BlogPostPage = () => {
         </header>
         <div className="card">
           <Link className="button button--ghost" to="/blog">
-            Back to blog
+            Back to writing
           </Link>
         </div>
       </div>

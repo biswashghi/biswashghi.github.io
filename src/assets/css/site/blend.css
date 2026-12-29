@@ -37,8 +37,7 @@
 .page__title::after { width: .13em; height: .13em; margin-left: .055em; }
 .intro-copy .overline::before { width: 8px; height: 8px; vertical-align: 1px; margin-right: 9px; }
 .intro-copy h1 span, .work-row .arrow, .back:hover, .next-link:hover { color: var(--rust); }
-.side-notes a + a { --accent: #714a82; --spot: #9572a5; }
-.profile-link svg, .side-notes .arrow { color: var(--spot); }
+.profile-link svg { color: var(--spot); }
 .rotate-controls button:nth-child(2) {
   background: #e1eeea;
   color: #105854;
@@ -57,6 +56,8 @@
 .work-row[data-category="Game"] { --tint: #fff0b8; --label: #805100; }
 .work-row[data-category="Tool"] { --tint: #d9eeea; --label: #145953; }
 .work-row[data-category="Platform"] { --tint: #e4e9f9; --label: #394e86; }
+.work-row[data-category="Writing"] { --tint: #f9e6d9; --label: #963916; }
+.work-row[data-category="Art"] { --tint: #eee6f2; --label: #714a82; }
 .work-category {
   white-space: nowrap;
   background: var(--tint);

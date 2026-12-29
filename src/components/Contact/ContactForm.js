@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
 
+const requiredMessages = {
+    name: 'Enter your name.',
+    email: 'Enter your email address.',
+    message: 'Write a message.',
+};
+
+function validateField({ target }) {
+    const missing = !target.value.trim();
+    const message = target.validity.typeMismatch ? 'Enter a valid email address.' : '';
+    target.setCustomValidity(missing ? requiredMessages[target.name] : message);
+}
+
 const ContactForm = () => {
     const [formData, setFormData] = useState({
         name: '',
@@ -9,7 +21,7 @@ const ContactForm = () => {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        e.target.setCustomValidity(value && !value.trim() ? 'Enter more than spaces.' : '');
+        validateField(e);
         setFormData({ ...formData, [name]: value });
     };
 
@@ -24,7 +36,7 @@ const ContactForm = () => {
     };
 
     return (
-        <form className="form" onSubmit={handleSubmit}>
+        <form className="form" onSubmit={handleSubmit} onInvalid={validateField}>
             <div className="field">
                 <label className="field__label" htmlFor="name">Name</label>
                 <input
@@ -62,7 +74,8 @@ const ContactForm = () => {
                     required
                 />
             </div>
-            <button className="button" type="submit">Compose email</button>
+            <button className="button" type="submit" aria-describedby="email-hint">Open email app</button>
+            <p className="form__hint muted" id="email-hint">You can review your message before sending it.</p>
         </form>
     );
 };

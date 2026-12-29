@@ -16,7 +16,7 @@ const Art = () => {
       <header className="page__header art-head">
         <div>
           <h1 className="page__title">Art</h1>
-          <p className="page__lede">A few pages from my sketchbooks and architecture classes.</p>
+          <p className="page__lede">Some drawings from my architecture classes and whatever else made it into my sketchbooks.</p>
         </div>
         <div className="page__actions">
           {hasToken ? (

@@ -2,7 +2,7 @@
   {
     "title": "Architecture Class Studies",
     "shortTitle": "Architecture",
-    "description": "Studies of objects and buildings from different perspectives.",
+    "description": "A mix of perspective exercises, architectural drawings, and a surprising number of everyday objects.",
     "drawings": [
       "architecture/01-block-studies.jpeg",
       "architecture/02-shell-studies.jpeg",
@@ -15,8 +15,8 @@
     ]
   },
   {
-    "title": "Hand Study",
-    "description": "The palm, fingers, and thumb from different angles.",
+    "title": "Hands",
+    "description": "A few attempts at figuring out how to draw a hand.",
     "drawings": [
       "hand-study/01-observation.jpeg",
       "hand-study/04-thumb-studies.jpeg",
@@ -27,7 +27,7 @@
   {
     "title": "Sketchbook Fragments",
     "shortTitle": "Sketchbook",
-    "description": "Loose studies and remaining pieces from the archive.",
+    "description": "A couple of drawings that didn’t really fit anywhere else.",
     "drawings": [
       "01-sketchbook.jpeg",
       "02-sketchbook.jpeg"

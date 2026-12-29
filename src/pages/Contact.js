@@ -8,14 +8,11 @@ const Contact = () => {
         <div className="page">
             <header className="page__header">
                 <h1 className="page__title">Contact</h1>
-                <p className="page__lede">
-                    If something here sparked an idea, send me a note. The form opens your email app with a draft ready to send.
-                </p>
+                <p className="page__lede">Feel free to reach out.</p>
             </header>
 
             <div className="grid grid--contact">
                 <div className="card">
-                    <h2 className="section-title">Contact details</h2>
                     <div className="contact-list">
                         <a className="contact-item" href="mailto:ghi.biswash@gmail.com">
                             <span className="contact-item__k">Email</span>
@@ -38,7 +35,7 @@ const Contact = () => {
                 </div>
 
                 <div className="card">
-                    <h2 className="section-title">Send a note</h2>
+                    <h2 className="section-title">Send me a message</h2>
                     <ContactForm />
                 </div>
             </div>

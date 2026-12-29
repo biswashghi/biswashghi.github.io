@@ -30,7 +30,6 @@
   .lake-intro { gap: 28px; }
   .intro-copy h1 { font-size: clamp(2.58rem,5.2vw,3rem); }
   .intro-copy { padding-bottom: 0; }
-  .side-notes { grid-template-columns: minmax(0,1fr); gap: 23px; }
   .image-collection { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .grid--contact { gap: 30px; }
   .page__row { align-items: flex-start; }
@@ -48,22 +47,18 @@
   .nav { gap: 23px; }
   .page__title, .project-title { font-size: 2.95rem; }
   .page__header { padding: 34px 0 23px; }
-  .section-line h2 { font-size: 1.66rem; margin-bottom: 6px; }
+  .work-list > h2 { font-size: 1.66rem; margin-bottom: 8px; }
   .work-row { padding: 18px 4px 18px 0; }
-  .work-title, .side-notes h2, .blog-card__title { font-size: 1.1rem; }
+  .work-title, .blog-card__title { font-size: 1.1rem; }
   .work-row p { font-size: .94rem; }
   .work-row .arrow { margin-left: auto; }
   .work-icon { border-radius: 10px; }
   .work-category { display: none; }
-  .sub-link, .profile-link { gap: 5px; font-size: .86rem; }
+  .profile-link { gap: 5px; font-size: .86rem; }
   .profile-link { overflow-wrap: anywhere; }
-  .section-line { padding-bottom: 8px; }
-  .section-line h2 { margin: 0; }
   .art-collections button { font-size: .9rem; }
   .project-detail .back { margin: 12px 0 24px; }
   .project-card .project-description { font-size: 1rem; }
-  .side-notes { margin: 34px 0 0; gap: 18px; }
-  .side-notes a { padding: 18px 4px 0 0; }
   .image-collection { gap: 8px; }
   .art-set .image-collection:has(> :nth-child(4):last-child) img { aspect-ratio: 4/5; }
   .blog-card, .blog-card:hover { padding: 18px 0; }

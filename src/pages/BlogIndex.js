@@ -72,7 +72,7 @@ const BlogIndex = () => {
         <p className="page__lede">
           {hasToken
             ? 'Publishing writes a commit to main and triggers auto-deploy.'
-            : 'Trips, meals, and the occasional detour.'}
+            : 'Mostly writing these so I remember what I did a few years from now.'}
         </p>
       </header>
 
