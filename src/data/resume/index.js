@@ -37,7 +37,7 @@ export const assembleResume = () => {
       id: project.id,
       title: project.resume.title || project.title,
       meta: project.resume.meta || 'Personal project',
-      link: project.resume.link || project.links?.find((link) => link.label === 'GitHub repo')?.href,
+      link: project.resume.link || project.repository,
       bullets: normalizeBullets(project.resume.bullets),
     }));
 

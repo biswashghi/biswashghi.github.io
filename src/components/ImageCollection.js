@@ -57,7 +57,7 @@ function ViewerImage({ item, swipe, onError }) {
     referrerPolicy="no-referrer" onError={() => onError?.(src)} {...swipe} />;
 }
 
-export default function ImageCollection({ items, onError, preserveAspectRatio = false }) {
+export default function ImageCollection({ items, onError, preserveAspectRatio = false, renderGallery }) {
   const [selectedSrc, setSelectedSrc] = useState(null);
   const modal = useRef(null);
   const index = selectedSrc ? items.findIndex(entry => entry.src === selectedSrc) : -1;
@@ -82,20 +82,22 @@ export default function ImageCollection({ items, onError, preserveAspectRatio = 
 
   return (
     <>
-      <div className="image-collection">
-        {preserveAspectRatio ? (
-          <PhotoRows>
-            {items.flatMap((entry, i) => entry.albumIndex === 0 ? [
-              <PhotoTile key={entry.src} items={items} start={i} open={open} onError={onError} />
-            ] : [])}
-          </PhotoRows>
-        ) : items.map((entry, i) => (
-          <button key={entry.src} type="button" onClick={() => open(i)} aria-label={`Open ${entry.caption}`}>
-            <img src={entry.src} {...drawing(entry.src, items.length)} alt={entry.caption} loading="lazy" decoding="async"
-              width="600" height="660" referrerPolicy="no-referrer" />
-          </button>
-        ))}
-      </div>
+      {renderGallery ? renderGallery(open) : (
+        <div className="image-collection">
+          {preserveAspectRatio ? (
+            <PhotoRows>
+              {items.flatMap((entry, i) => entry.albumIndex === 0 ? [
+                <PhotoTile key={entry.src} items={items} start={i} open={open} onError={onError} />
+              ] : [])}
+            </PhotoRows>
+          ) : items.map((entry, i) => (
+            <button key={entry.src} type="button" onClick={() => open(i)} aria-label={`Open ${entry.caption}`}>
+              <img src={entry.src} {...drawing(entry.src, items.length)} alt={entry.caption} loading="lazy" decoding="async"
+                width="600" height="660" referrerPolicy="no-referrer" />
+            </button>
+          ))}
+        </div>
+      )}
       <dialog className="lightbox" ref={modal} aria-label="Image viewer" onClose={event => { if (!event.currentTarget.open) setSelectedSrc(null); }}
         onClick={event => { if (event.target === modal.current) modal.current.close(); }}
         onKeyDown={event => {
@@ -113,7 +115,7 @@ export default function ImageCollection({ items, onError, preserveAspectRatio = 
             </div>
             <div className="viewer-stage">
               <ViewerImage key={item.displaySrc || item.src} item={item} onError={onError}
-                swipe={preserveAspectRatio ? swipe : undefined} />
+                swipe={preserveAspectRatio || renderGallery ? swipe : undefined} />
               <AlbumThumbnails items={items} index={index} select={select} onError={onError} />
             </div>
             <div className="viewer-controls">
