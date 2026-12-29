@@ -48,11 +48,9 @@ const BlogPostPage = () => {
           <h1 className="page__title">Post not found</h1>
           <p className="page__lede">That blog post does not exist.</p>
         </header>
-        <div className="card">
-          <Link className="button button--ghost" to="/blog">
-            Back to writing
-          </Link>
-        </div>
+        <Link className="button" to="/blog">
+          Back to writing
+        </Link>
       </div>
     );
   }

@@ -223,7 +223,7 @@
 }
 
 .resume-head {
-  padding: 2px 2px 12px;
+  padding: 0 0 12px;
   border-bottom: 1px solid rgba(17, 32, 39, 0.10);
   margin-bottom: 14px;
 }
@@ -344,13 +344,9 @@
   color: rgba(17, 32, 39, 0.84);
 }
 
-.grid--contact {
-  margin-top: 10px;
-}
-
 .contact-list {
   display: grid;
-  gap: 10px;
+  margin-top: var(--heading-gap);
 }
 
 .contact-item {
@@ -407,11 +403,6 @@
     grid-template-columns: 1fr;
   }
 
-  .page__row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
   .page__actions {
     justify-content: flex-start;
   }
@@ -429,10 +420,6 @@
   }
 
   .resume-split {
-    grid-template-columns: 1fr;
-  }
-
-  .grid--contact {
     grid-template-columns: 1fr;
   }
 }

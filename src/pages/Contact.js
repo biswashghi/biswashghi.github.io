@@ -5,14 +5,11 @@ import useDocumentTitle from '../hooks/useDocumentTitle';
 const Contact = () => {
     useDocumentTitle('Contact');
     return (
-        <div className="page">
-            <header className="page__header">
+        <div className="page contact-page">
+            <div>
                 <h1 className="page__title">Contact</h1>
-                <p className="page__lede">Feel free to reach out.</p>
-            </header>
-
-            <div className="grid grid--contact">
-                <div className="card">
+                <div>
+                    <p className="page__lede">Feel free to reach out.</p>
                     <div className="contact-list">
                         <a className="contact-item" href="mailto:ghi.biswash@gmail.com">
                             <span className="contact-item__k">Email</span>
@@ -33,12 +30,11 @@ const Contact = () => {
                         </a>
                     </div>
                 </div>
-
-                <div className="card">
-                    <h2 className="section-title">Send me a message</h2>
-                    <ContactForm />
-                </div>
             </div>
+            <section>
+                <h2 className="section-title">Send me a message</h2>
+                <ContactForm />
+            </section>
         </div>
     );
 };

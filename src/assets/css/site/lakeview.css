@@ -9,6 +9,9 @@
   --max: 1156px;
   --row-media: 72px;
   --row-gap: 22px;
+  --page-top: clamp(34px, 5vw, 72px);
+  --heading-gap: clamp(24px, 3vw, 32px);
+  --row-padding: clamp(18px, 2.4vw, 23px);
   --ease: cubic-bezier(.23, 1, .32, 1);
   --shadow: none;
   --shadow-soft: none;
@@ -48,13 +51,14 @@ html { scroll-padding-top: 100px; }
 }
 .main { padding-top: 0; min-height: 76vh; }
 .main::before { content: ""; display: block; border-top: 1px solid var(--border); }
-.page__header, .post__head { padding: clamp(38px, 5vw, 72px) 0 32px; }
+.page__header, .post__head { padding: var(--page-top) 0 var(--heading-gap); }
 .page__row, .art-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.page__actions:empty { display: none; }
 .page__title, .post__title, .project-title {
   font: 500 clamp(2.65rem, 6vw, 4.6rem)/1.04 var(--serif);
-  letter-spacing: -.055em; margin: 0;
+  letter-spacing: -.055em; margin: 0; text-wrap: balance;
 }
-.page__lede, .post__lede { margin-top: 10px; color: var(--muted); font-size: 1.09rem; }
+.page__lede, .post__lede { margin-top: 10px; color: var(--muted); font-size: 1.09rem; text-wrap: pretty; }
 .button { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); font-weight: 600; }
 .button--ghost { background: transparent; color: var(--ink); border-color: var(--border); }
 .button:hover { background: #285747; color: white; }
@@ -76,7 +80,7 @@ html { scroll-padding-top: 100px; }
 /* Home */
 .lake-intro {
   display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
-  gap: 6%; align-items: center; margin: clamp(40px,5vw,72px) 0 clamp(38px,4.2vw,66px);
+  gap: 6%; align-items: center; margin: var(--page-top) 0 clamp(38px,4.2vw,66px);
 }
 .intro-copy { padding-bottom: 28px; }
 .intro-copy h1 {
@@ -132,7 +136,7 @@ html { scroll-padding-top: 100px; }
 .rotate-controls button:hover { background: #e9ece4; }
 
 /* Linked entries share a title style and a fixed thumbnail column. */
-.work-row, .blog-card__link { display: flex; align-items: center; gap: var(--row-gap); }
+.work-row, .blog-card__link { display: flex; align-items: center; gap: var(--row-gap); padding-block: var(--row-padding); }
 .work-row .work-icon, .blog-card__media {
   width: var(--row-media);
   height: var(--row-media);
@@ -145,15 +149,14 @@ html { scroll-padding-top: 100px; }
 }
 
 /* Project directory and individual pages */
-.work-list { margin-bottom: 40px; }
 .work-list > h2 { font: 500 2.15rem/1.1 var(--serif); letter-spacing: -.04em; margin: 0 0 12px; }
-.work-row { border-top: 1px solid var(--border); padding: 23px 6px 23px 0; transition: color 160ms ease; }
-.work-row:last-child { border-bottom: 1px solid var(--border); }
+.work-row { border-top: 1px solid var(--border); padding-right: 6px; transition: color 160ms ease; }
+.work-row:last-child, .blog-grid { border-bottom: 1px solid var(--border); }
 .work-row:hover { color: var(--accent); }
 .work-icon { border-radius: 14px; object-fit: cover; flex: none; display: block; }
 .work-row p { margin: 0; color: var(--muted); text-wrap: pretty; }
 .work-category { margin-left: auto; color: var(--muted); font-size: .92rem; }
-.project-detail .back { margin: 28px 0 38px; }
+.project-detail .back { margin: clamp(12px, 2vw, 28px) 0 var(--heading-gap); }
 .project-card:not(.project-card--illustrated) { max-width: 790px; }
 .project-card .work-icon { margin-bottom: 24px; }
 .project-card .project-description { margin: 16px 0 22px; font-size: 1.14rem; }
@@ -263,17 +266,19 @@ body:has(dialog[open]) { overflow-y: hidden; }
 .blog-grid { display: block; }
 .blog-card, .blog-card:hover {
   border: none; border-top: 1px solid var(--border); border-radius: 0; background: none;
-  box-shadow: none; transform: none; padding: 23px 0; overflow: visible;
+  box-shadow: none; transform: none; padding: 0; overflow: visible;
 }
 .blog-card__media { border-radius: 7px; overflow: hidden; }
 .blog-card__img { transition: transform 550ms var(--ease); }
 .blog-card__body { padding: 0; }
 .blog-card:hover .blog-card__title { color: var(--accent); }
-.blog-card__excerpt { color: var(--muted); max-width: 63ch; margin: 0; }
+.blog-card__excerpt { color: var(--muted); max-width: 63ch; margin: 0; text-wrap: pretty; }
 .blog-card__meta { color: var(--accent); font-size: .86rem; margin-bottom: 3px; }
 .post { max-width: 78ch; margin: 0 auto; }
 .post__body.card, .resume-page .card { padding: 0; background: none; border: 0; }
 .post__body { font-size: 1.12rem; line-height: 1.76; }
+.post__body > :first-child, .post__body blockquote > :first-child { margin-top: 0; }
+.post__body > :last-child, .post__body blockquote > :last-child { margin-bottom: 0; }
 /* Reading position, including browsers without scroll timelines. */
 .app:has(.main > .post) .topbar::after {
   content: "";
@@ -295,11 +300,18 @@ body:has(dialog[open]) { overflow-y: hidden; }
 .resume-section h2 { font-size: 2.05rem; }
 .resume-contact { overflow-wrap: anywhere; }
 .resume-contact a { min-width: 0; }
-.resume-chipset, .contact-item, .grid--contact .card { background: transparent; border: none; }
-.grid--contact { gap: 6%; }
-.grid--contact .card { padding: 0; }
-.grid--contact .form__hint { font-size: .9rem; text-align: center; text-wrap: balance; }
-.contact-item { padding: 15px 0; border-top: 1px solid var(--border); border-radius: 0; }
+.resume-chipset, .contact-item { background: transparent; border: none; }
+.contact-page { display: grid; padding-top: var(--page-top); gap: var(--heading-gap) 6%; }
+@media (min-width: 861px) {
+  .contact-page { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; }
+  /* Share the heading baseline and the start of both columns below it. */
+  .contact-page > * { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  .contact-page :is(h1, h2) { align-self: baseline; margin: 0; }
+  .contact-page .page__lede { margin: 0; }
+}
+.contact-page .form__hint { font-size: .9rem; text-align: center; text-wrap: balance; margin: 0; }
+.contact-item { padding: 18px 0; border-top: 1px solid var(--border); border-radius: 0; }
+.contact-item:last-child { padding-bottom: 0; }
 .contact-item:focus-visible .contact-item__v { color: var(--accent); }
 @media (hover: hover) {
   .contact-item:hover .contact-item__v {

@@ -94,10 +94,6 @@
   margin-top: 16px;
 }
 
-.grid--contact {
-  grid-template-columns: repeat(2, 1fr);
-}
-
 .grid--cards {
   grid-template-columns: repeat(2, 1fr);
   margin-top: 10px;

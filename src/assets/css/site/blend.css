@@ -80,7 +80,7 @@
   text-decoration: underline var(--spot) 1.5px;
   text-underline-offset: .18em;
 }
-.contact-item__k, .grid--contact h2, .post__back { color: var(--accent); }
+.contact-item__k, .contact-page h2, .post__back { color: var(--accent); }
 .field__input:focus { background: color-mix(in srgb, var(--wash) 60%, white); }
 .resume-block .resume-h { color: var(--major); }
 .prose h2::before {
