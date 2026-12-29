@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ghFetch } from '../blog/publisher';
 import ArtUploadPanel from '../components/Admin/ArtUploadPanel';
 import GitHubSettingsPanel from '../components/Admin/GitHubSettingsPanel';
-import PhotoOfMonthPanel from '../components/Admin/PhotoOfMonthPanel';
 import SafetyPanel from '../components/Admin/SafetyPanel';
 import useAdminCredentials from '../components/Admin/useAdminCredentials';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -10,7 +9,6 @@ import useDocumentTitle from '../hooks/useDocumentTitle';
 const adminTabs = [
   { id: 'settings', label: 'Settings' },
   { id: 'art', label: 'Art' },
-  { id: 'photo', label: 'Photo of Month' },
 ];
 
 const Admin = () => {
@@ -54,7 +52,7 @@ const Admin = () => {
       <header className="page__header">
         <h1 className="page__title">Admin</h1>
         <p className="page__lede">
-          Manage the small publishing tools for the site: GitHub access, art uploads, and monthly photo updates.
+          Manage GitHub access and upload artwork. Photography comes from Instagram.
         </p>
       </header>
 
@@ -101,12 +99,6 @@ const Admin = () => {
         {activeTab === 'art' ? (
           <div className="admin-grid">
             <ArtUploadPanel repoFull={repoFull} token={token} />
-          </div>
-        ) : null}
-
-        {activeTab === 'photo' ? (
-          <div className="admin-grid">
-            <PhotoOfMonthPanel repoFull={repoFull} token={token} />
           </div>
         ) : null}
       </section>

@@ -19,7 +19,7 @@ const BlogIndex = () => {
   const [status, setStatus] = useState({ state: 'idle', message: '' });
 
   const { token, repoFull, hasToken } = useAdminCredentials();
-  useDocumentTitle('Blog');
+  useDocumentTitle('Writing');
 
   const visiblePosts = useMemo(
     () => posts.filter((post) => post && !hiddenSlugs.includes(post.slug)),
@@ -58,7 +58,7 @@ const BlogIndex = () => {
       <header className="page__header">
         <div className="page__row">
           <div>
-            <h1 className="page__title">Blog</h1>
+            <h1 className="page__title">Writing</h1>
           </div>
           <div className="page__actions">
             {hasToken ? (
@@ -71,21 +71,21 @@ const BlogIndex = () => {
         <p className="page__lede">
           {hasToken
             ? 'Publishing writes a commit to main and triggers auto-deploy.'
-            : 'Notes and trips from the archive.'}
+            : 'Trips, meals, and the occasional detour.'}
         </p>
       </header>
 
       <div className="blog-grid">
         {visiblePosts.map((post) => (
           <div key={post.slug} className="blog-card">
-            <Link to={`/blog/${post.slug}`} className="blog-card__link" aria-label={`Read: ${post.title}`}>
+            <Link viewTransition to={`/blog/${post.slug}`} className="blog-card__link" aria-label={`Read: ${post.title}`}>
               <div className="blog-card__media">
                 {post.cover?.src ? (
                   <img
                     className="blog-card__img"
                     src={post.cover.src}
                     alt={post.cover.alt || ''}
-                    loading="lazy"
+                    width="260" height="180" loading="lazy"
                     decoding="async"
                   />
                 ) : null}
@@ -94,9 +94,9 @@ const BlogIndex = () => {
                 <p className="blog-card__meta">
                   <time dateTime={post.date}>{formatDate(post.date)}</time>
                 </p>
-                <h2 className="blog-card__title">{post.title}</h2>
+                <h2 className="blog-card__title" style={{ viewTransitionName: `post-${post.slug}` }}>{post.title}</h2>
                 <p className="blog-card__excerpt">{post.excerpt}</p>
-                <p className="blog-card__cta">Read post</p>
+
               </div>
             </Link>
 

@@ -14,7 +14,7 @@ committing directly to this repo through the GitHub Contents API.
 - Portfolio homepage and project cards
 - Resume and contact pages
 - MDX blog with custom components for figures, callouts, and media
-- Photo-of-the-month and art/archive views
+- Instagram photography and drawing collections
 - Admin UI for publishing posts and uploads
 - Explicit image optimization command for checked-in media
 - GitHub Actions deployment to GitHub Pages
@@ -150,3 +150,27 @@ database or separate service.
 ## License
 
 MIT
+
+### Instagram photography
+
+The homepage rotates through the newest 30 photographs from @photos.by.biswash.
+The feed finishes the last post if the cutoff falls inside a carousel.
+The /photos gallery groups photos by post, preserving Instagram order.
+Tap a thumbnail or swipe a gallery tile to browse its carousel. Swipe in the viewer or on the
+homepage to browse the whole feed. Arrows jump to the cover of the next
+or previous post. Videos are skipped. No images are stored
+in the repository or downloaded by the build.
+
+Pages refreshes the feed on every main deploy, manual run and every six hours.
+Only the feed step receives the INSTAGRAM_ACCESS_TOKEN repository secret.
+It uses Meta Unified Login (graph.facebook.com) with instagram_basic for
+profile and media read access. A non-expiring system-user token needs no
+scheduled exchange. If revoked, reauthorize the same account in Meta, update
+the Actions secret and rerun Pages. A failed scheduled sync keeps the last
+deployment in place. Broken images drop out and the profile link remains.
+
+To refresh a local build, run npm run build and then node scripts/instagram.cjs
+with INSTAGRAM_ACCESS_TOKEN supplied through the process environment.
+Only public CDN URLs, post links and caption snippets go into dist/assets/instagram.json.
+Local refreshes also write those links to the ignored src/assets/instagram.json
+so the preview survives rebuilds. Do not commit generated links or credentials.

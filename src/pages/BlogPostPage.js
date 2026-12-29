@@ -36,24 +36,18 @@ const BlogPostPage = () => {
     <article className="post">
       <header className="post__head">
         <p className="post__kicker">
-          <Link to="/blog" className="post__back">
-            Blog
+          <Link viewTransition to="/blog" className="post__back">
+            Writing
           </Link>
           <span className="post__sep" aria-hidden="true">
             /
           </span>
           <time dateTime={post.date}>{formatDate(post.date)}</time>
         </p>
-        <h1 className="post__title">{post.title}</h1>
+        <h1 className="post__title" style={{ viewTransitionName: `post-${post.slug}` }}>{post.title}</h1>
         {post.excerpt ? <p className="post__lede">{post.excerpt}</p> : null}
       </header>
 
-      {/* {post.cover?.src ? (
-        <div className="post__cover">
-          <img className="post__coverimg" src={post.cover.src} alt={post.cover.alt || ''} />
-        </div>
-      ) : null}
- */}
       <div className="post__body card">
         <MDXProvider components={mdxComponents}>
           <post.Component components={mdxComponents} />

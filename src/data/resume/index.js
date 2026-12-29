@@ -1,12 +1,10 @@
-import { featuredProjects, projectSections } from '../projects';
+import { allProjects } from '../projects';
 import profile from './profile';
 import summary from './summary';
 import experience from './experience';
 import education from './education';
 import certifications from './certifications';
 import skills from './skills';
-
-const allProjects = [...featuredProjects, ...projectSections.flatMap((section) => section.projects)];
 
 // Bullets may be written as plain strings or { text, priority }. Normalize
 // to the object form so the page and the PDF generator see one shape.

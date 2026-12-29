@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
-import { Navigate, NavLink, Outlet, createBrowserRouter } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, ScrollRestoration, createBrowserRouter, useLocation } from 'react-router-dom';
 import AdminSessionProvider from './components/Admin/AdminSessionProvider';
 
 const navClassName = ({ isActive }) => `nav__link${isActive ? ' is-active' : ''}`;
@@ -9,6 +9,7 @@ const loadRoute = (loader) => async () => {
 };
 
 const AppShell = () => {
+  const { pathname } = useLocation();
   const navRef = useRef(null);
   const [navOverflowing, setNavOverflowing] = useState(false);
 
@@ -21,6 +22,14 @@ const AppShell = () => {
       setNavOverflowing(hasMore);
     };
 
+    const active = nav.querySelector('[aria-current="page"]');
+    if (active) {
+      const item = active.getBoundingClientRect();
+      const row = nav.getBoundingClientRect();
+      if (item.right > row.right - 48 || item.left < row.left) {
+        nav.scrollLeft += item.left - row.left - 18;
+      }
+    }
     updateOverflow();
     nav.addEventListener('scroll', updateOverflow, { passive: true });
     window.addEventListener('resize', updateOverflow);
@@ -28,7 +37,7 @@ const AppShell = () => {
       nav.removeEventListener('scroll', updateOverflow);
       window.removeEventListener('resize', updateOverflow);
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <div className="app">
@@ -40,14 +49,9 @@ const AppShell = () => {
 
       <header className="topbar">
         <div className="topbar__inner">
-          <NavLink to="/" end className="brand" aria-label="Go to home">
-            <span className="brand__mark" aria-hidden="true">
-              B
-            </span>
-            <span className="brand__text">
-              <span className="brand__name">Biswash Ghimire</span>
-              <span className="brand__role">backend systems / writing / field notes</span>
-            </span>
+          <NavLink viewTransition to="/" end className="brand" aria-label="Go to home">
+            <img className="brand__mark" src="/ahead.svg" width="42" height="42" alt="" />
+            <span className="brand__name">Biswash Ghimire</span>
           </NavLink>
 
           <nav
@@ -55,27 +59,14 @@ const AppShell = () => {
             aria-label="Primary"
             ref={navRef}
           >
-            <NavLink to="/" end className={navClassName}>
-              Home
-            </NavLink>
-            <NavLink to="/resume" className={navClassName}>
-              Resume
-            </NavLink>
-            <NavLink to="/projects" className={navClassName}>
-              Projects
-            </NavLink>
-            <NavLink to="/blog" className={navClassName}>
-              Blog
-            </NavLink>
-            <NavLink to="/art" className={navClassName}>
-              Art
-            </NavLink>
-            <NavLink to="/photos" className={navClassName}>
-              Photo
-            </NavLink>
-            <NavLink to="/contact" className={({ isActive }) => `${navClassName({ isActive })} nav__link--cta`}>
-              Contact
-            </NavLink>
+            {[
+              ['/', 'Home'], ['/projects', 'Projects'], ['/photos', 'Photos'],
+              ['/blog', 'Writing'], ['/art', 'Art'], ['/resume', 'Résumé'], ['/contact', 'Contact'],
+            ].map(([to, label]) => (
+              <NavLink key={to} viewTransition to={to} end={to === '/'} className={navClassName}>
+                {label}
+              </NavLink>
+            ))}
           </nav>
         </div>
       </header>
@@ -86,19 +77,7 @@ const AppShell = () => {
         </Suspense>
       </main>
 
-      <footer className="footer">
-        <div className="footer__inner">
-          <p className="footer__text">Built with Claude Code and Codex.</p>
-          <div className="footer__links" aria-label="Secondary">
-            <a className="footer__link" href="/assets/resume.pdf" target="_blank" rel="noopener noreferrer">
-              Latest resume
-            </a>
-            <NavLink to="/admin" className="footer__link">
-              Admin
-            </NavLink>
-          </div>
-        </div>
-      </footer>
+      <ScrollRestoration />
     </div>
   );
 };
@@ -119,7 +98,8 @@ export const router = createBrowserRouter([
       { path: 'blog/:slug', lazy: loadRoute(() => import('./pages/BlogPostPage')) },
       { path: 'projects', lazy: loadRoute(() => import('./pages/Projects')) },
       { path: 'art', lazy: loadRoute(() => import('./pages/Art')) },
-      { path: 'photos', lazy: loadRoute(() => import('./pages/PhotoOfMonth')) },
+      { path: 'projects/:id', lazy: loadRoute(() => import('./pages/ProjectDetail')) },
+      { path: 'photos', lazy: loadRoute(() => import('./pages/Photography')) },
       { path: 'photo-of-the-month', element: <Navigate to="/photos" replace /> },
       { path: 'contact', lazy: loadRoute(() => import('./pages/Contact')) },
       { path: 'admin', lazy: loadRoute(() => import('./pages/Admin')) },

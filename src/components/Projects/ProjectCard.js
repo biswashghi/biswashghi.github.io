@@ -1,24 +1,36 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import ProjectGallery from './ProjectGallery';
 
 const ProjectCard = ({
     title,
+    id,
+    icon,
     description,
     gallery,
     highlights = [],
-    deployment,
-    deploymentStatus,
     tags = [],
     links = []
 }) => {
     return (
         <div className={`project-card${gallery?.length ? ' project-card--illustrated' : ''}`}>
             <div>
-                <h3 className="project-title">{title}</h3>
+                {icon && !gallery?.length && <img className="work-icon" style={{ viewTransitionName: `artwork-${id}` }} src={icon} alt="" width="72" height="72" />}
+                <h1 className="project-title">{title}</h1>
                 <p className="project-description">{description}</p>
             </div>
-            {gallery?.length ? <ProjectGallery title={title} images={gallery} /> : null}
+            {gallery?.length ? <ProjectGallery key={id} id={id} title={title} images={gallery} /> : null}
             <div>
+                {links.length ? (
+                    <div className="project-actions">
+                        {links.map(({ href, label, ghost }) => {
+                            const className = `button button--small${ghost ? ' button--ghost' : ''}`;
+                            return href.startsWith('/')
+                                ? <Link key={href} className={className} viewTransition to={href}>{label}</Link>
+                                : <a key={href} className={className} href={href} target="_blank" rel="noopener noreferrer">{label}</a>;
+                        })}
+                    </div>
+                ) : null}
                 {highlights.length ? (
                     <ul className="project-highlights">
                         {highlights.map((item) => (
@@ -26,27 +38,10 @@ const ProjectCard = ({
                         ))}
                     </ul>
                 ) : null}
-                {deployment ? <p className="project-deployment">{deployment}</p> : null}
-                {deploymentStatus ? <p className="project-status">{deploymentStatus}</p> : null}
                 {tags.length ? (
                     <div className="project-tags" aria-label="Project tags">
                         {tags.map((tag) => (
                             <span key={tag} className="project-tag">{tag}</span>
-                        ))}
-                    </div>
-                ) : null}
-                {links.length ? (
-                    <div className="project-actions">
-                        {links.map((item) => (
-                            <a
-                                key={`${title}-${item.href}-${item.label}`}
-                                href={item.href}
-                                className={`button button--small${item.ghost ? ' button--ghost' : ''}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                {item.label}
-                            </a>
                         ))}
                     </div>
                 ) : null}

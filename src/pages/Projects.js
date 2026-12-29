@@ -1,62 +1,53 @@
 import React from 'react';
-import ProjectCard from '../components/Projects/ProjectCard';
-import { featuredProjects, projectSections } from '../data/projects';
+import { useSearchParams } from 'react-router-dom';
+import { allProjects, featuredProjects } from '../data/projects';
+import ProjectRow from '../components/Projects/ProjectRow';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
-const Projects = () => {
-    useDocumentTitle('Projects');
-    return (
-        <div className="page">
-            <header className="page__header">
-                <h1 className="page__title">Projects</h1>
-                <p className="page__lede">A daily trivia game, a reading tracker, and other things I build outside work.</p>
-            </header>
+const categories = ['All', ...new Set(allProjects.map(p => p.category).filter(Boolean))];
 
-            <section className="project-section" aria-labelledby="projects-featured">
-                <div className="project-section__head">
-                    <h2 id="projects-featured">Featured Projects</h2>
-                </div>
-                {featuredProjects.map((project) => (
-                    <article key={project.id} className="card card--feature project-flagship">
-                        <ProjectCard {...project} />
-                    </article>
-                ))}
-            </section>
+export default function Projects() {
+  useDocumentTitle('Projects');
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') || '';
+  const category = categories.includes(params.get('type')) ? params.get('type') : 'All';
+  const change = (field, value) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(field, value);
+    else next.delete(field);
+    setParams(next, { replace: true, preventScrollReset: true, flushSync: true });
+  };
+  const browse = !query && category === 'All';
+  const matches = allProjects.filter(project => {
+    if (browse) return !featuredProjects.includes(project);
+    const text = [project.title, project.category, project.blurb, project.description, ...(project.highlights || []), ...(project.tags || [])].join(' ');
+    return (category === 'All' || project.category === category) && text.toLowerCase().includes(query.trim().toLowerCase());
+  });
 
-            {projectSections.map((section) => (
-                <section className="project-section" key={section.title} aria-labelledby={`project-section-${section.title.replace(/\s+/g, '-').toLowerCase()}`}>
-                    <div className="project-section__head">
-                        <h2 id={`project-section-${section.title.replace(/\s+/g, '-').toLowerCase()}`}>{section.title}</h2>
-                    </div>
-                    <div className="project-compact-list">
-                        {section.projects.map((project) => (
-                            <article className="project-compact" key={project.title}>
-                                <div>
-                                    <h3>{project.title}</h3>
-                                    <p>{project.summary}</p>
-                                </div>
-                                {project.links.length ? (
-                                    <div className="project-actions project-compact__actions">
-                                        {project.links.map((item) => (
-                                            <a
-                                                key={`${project.title}-${item.href}-${item.label}`}
-                                                href={item.href}
-                                                className={`button button--small${item.ghost ? ' button--ghost' : ''}`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                {item.label}
-                                            </a>
-                                        ))}
-                                    </div>
-                                ) : null}
-                            </article>
-                        ))}
-                    </div>
-                </section>
-            ))}
-        </div>
-    );
-};
-
-export default Projects;
+  return (
+    <div className="page">
+      <header className="page__header page__row">
+        <h1 className="page__title">Projects</h1>
+        <input type="search" className="project-search" placeholder="Search projects" aria-label="Search projects" value={query} onChange={e => change('q', e.target.value)} />
+      </header>
+      <div className="filters" role="group" aria-label="Project type">
+        {categories.map(type => (
+          <button key={type} type="button" aria-pressed={category === type} onClick={() => change('type', type === 'All' ? '' : type)}>
+            {type === 'All' ? 'All projects' : type + 's'}
+          </button>
+        ))}
+      </div>
+      {browse && (
+        <section className="work-list">
+          <h2>Featured</h2>
+          {featuredProjects.map(project => <ProjectRow key={project.id} project={project} />)}
+        </section>
+      )}
+      <section className="work-list" key={category}>
+        <h2 aria-live="polite">{browse ? 'More projects' : `${matches.length} ${matches.length === 1 ? 'project' : 'projects'}`}</h2>
+        {matches.map(project => <ProjectRow key={project.id} project={project} />)}
+        {!matches.length && !browse && <button type="button" className="text-link" onClick={() => setParams({})}>Clear search and filters</button>}
+      </section>
+    </div>
+  );
+}

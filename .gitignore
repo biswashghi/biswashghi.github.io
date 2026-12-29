@@ -8,3 +8,6 @@ yarn-debug.log*
 yarn-error.log*
 
 output/pdf
+
+# Local Instagram preview (public links only, refreshed separately on Pages)
+/src/assets/instagram.json

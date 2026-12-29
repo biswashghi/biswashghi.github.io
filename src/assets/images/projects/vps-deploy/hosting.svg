@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <title>One server, separate releases</title>
+  <desc>Caddy routes requests to independent apps. Deploying a tested update to Novel Tracker leaves the other apps running.</desc>
+  <rect width="800" height="500" fill="#143d35"/>
+  <text x="400" y="78" fill="#faf9f4" font-family="Georgia, serif" font-size="47" text-anchor="middle">One server, separate releases</text>
+  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#9cbcaf" d="M400 231V277H580V318m-10-10 10 10 10-10"/>
+    <path stroke="#ff9a68" d="M400 231V277H220V318m-10-10 10 10 10-10"/>
+  </g>
+  <rect x="243" y="124" width="314" height="109" rx="16" fill="#f9f8ef"/>
+  <rect x="57" y="332" width="326" height="115" rx="16" fill="#ffbd91"/>
+  <rect x="417" y="332" width="326" height="115" rx="16" fill="#d9eadf"/>
+  <g text-anchor="middle" font-family="Arial, sans-serif" fill="#143d35">
+    <g font-weight="bold" font-size="32">
+      <text x="400" y="173">Caddy</text>
+      <text x="220" y="381">Novel Tracker</text>
+      <text x="580" y="381">Other apps</text>
+    </g>
+    <g font-size="26">
+      <text x="400" y="209">Routes requests</text>
+      <text x="220" y="419">New version</text>
+      <text x="580" y="419">Still running</text>
+    </g>
+  </g>
+</svg>

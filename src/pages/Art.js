@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import ImageCollection from '../components/ImageCollection';
 import ArtUploadPanel from '../components/Admin/ArtUploadPanel';
 import useAdminCredentials from '../components/Admin/useAdminCredentials';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -7,14 +8,15 @@ import buckets from '../data/art.json';
 const Art = () => {
   const { repoFull, token, hasToken } = useAdminCredentials();
   useDocumentTitle('Art');
+  const [active, setActive] = useState(0);
+  const bucket = buckets[active];
 
   return (
     <div className="page">
       <header className="page__header art-head">
         <div>
-          <p className="kicker">Drawing archive</p>
           <h1 className="page__title">Art</h1>
-          <p className="page__lede">Drawings and sketches from a time when I loved to doodle.</p>
+          <p className="page__lede">A few pages from my sketchbooks and architecture classes.</p>
         </div>
         <div className="page__actions">
           {hasToken ? (
@@ -25,35 +27,22 @@ const Art = () => {
         </div>
       </header>
 
-      <div className="art-buckets">
-        {buckets.map((bucket, bucketIndex) => (
-          <section className="art-bucket" key={bucket.title} aria-labelledby={`art-bucket-${bucketIndex}`}>
-            <div className="art-bucket__head">
-              <p className="art-bucket__count">{String(bucketIndex + 1).padStart(2, '0')}</p>
-              <div>
-                <h2 id={`art-bucket-${bucketIndex}`}>{bucket.title}</h2>
-                <p>{bucket.description}</p>
-              </div>
-            </div>
-
-            <div className="art-grid">
-              {bucket.drawings.map((drawing, drawingIndex) => (
-                <figure className="art-piece" key={drawing}>
-                  <img
-                    src={`/assets/images/drawing/${drawing}`}
-                    alt={`${bucket.title} drawing ${drawingIndex + 1}`}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <figcaption>
-                    {String(bucketIndex + 1).padStart(2, '0')}.{String(drawingIndex + 1).padStart(2, '0')}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
+      <div className="filters" role="group" aria-label="Drawing collections">
+        {buckets.map((entry, index) => (
+          <button key={entry.title} type="button" aria-pressed={index === active} onClick={() => setActive(index)}>
+            {entry.title}
+          </button>
         ))}
       </div>
+      {bucket && (
+        <section className="art-set" key={bucket.title} aria-label={bucket.title}>
+          <p>{bucket.description}</p>
+          <ImageCollection items={bucket.drawings.map((drawing, i) => ({
+            src: `/assets/images/drawing/${drawing}`,
+            caption: `${bucket.title}, drawing ${i + 1}`,
+          }))} />
+        </section>
+      )}
 
       {hasToken ? (
         <section id="art-upload" className="inline-admin-panel" aria-label="Upload art">
