@@ -1,6 +1,76 @@
+/* Let the whole nav wrap below the brand before scrolling within its own row. */
+.topbar__inner { flex-wrap: wrap; row-gap: 5px; }
+.nav-frame {
+  --nav-fade: clamp(2.5rem, 14vw, 3.5rem);
+  position: relative;
+  width: max-content;
+  max-width: calc(100% + 12px);
+  margin-inline: -6px;
+}
+.nav {
+  padding-inline: 6px;
+  scroll-padding-inline: 12px var(--nav-fade);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: flex-start;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav--overflowing::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--nav-fade);
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--bg));
+}
+.nav__link { flex: 0 0 auto; white-space: nowrap; }
+/* Ease the side margins from the phone inset into the desktop gutters. */
+.topbar__inner, .main { width: min(100%, 92% + 2 * var(--page-inset)); }
+.page--home { container-type: inline-size; }
+@media (width > 900px) {
+  .lake-intro {
+    grid-template-columns: minmax(0, 1fr) min(46%, clamp(21rem, 49svh, 33rem));
+    margin-block: clamp(1.75rem, 4.2svh, 4.25rem) clamp(1.3rem, 3.9svh, 4rem);
+  }
+  .intro-copy { padding-bottom: 1.25rem; }
+  .intro-copy p:not(.overline) { max-width: 46ch; }
+}
+@media (min-width: 36rem) {
+  /* A common starting height determines which drawings fit on a line.
+     Grow them proportionally, with a cap for short final rows. */
+  .art-set .image-collection { display: flex; flex-wrap: wrap; align-items: start; }
+  .art-set .image-collection button {
+    flex: var(--drawing-ratio) 1 calc(var(--drawing-ratio) * 28%);
+    min-width: 0;
+    max-width: min(100%, calc(var(--drawing-ratio) * 50%));
+    transition: transform 250ms var(--ease);
+  }
+  .art-set .image-collection img { aspect-ratio: var(--drawing-ratio); object-fit: contain; }
+  @media (hover: hover) {
+    .art-set .image-collection button:hover { transform: translateY(-3px); }
+    .art-set .image-collection button:hover img { transform: none; }
+  }
+}
+@media (min-width: 45rem) {
+  .blog-card__link { padding-block: clamp(1.15rem, 2.2svh, 1.65rem); }
+  .blog-card__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 2rem;
+    flex: 1;
+  }
+  .blog-card__meta { grid-area: 1 / 2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .blog-card__title { grid-area: 1 / 1; }
+  .blog-card__excerpt { grid-column: 1; max-width: 70ch; }
+  .blog-card__link:is(:hover, :focus-visible) time { color: var(--ink); }
+}
 @media (max-width: 1200px) {
   /* Keep the scrollable nav responsive while a route transition finishes. */
   ::view-transition { pointer-events: none; }
+}
+@media (max-width: 900px) {
   .topbar__inner { align-items: flex-start; flex-direction: column; gap: 5px; padding-bottom: 6px; }
   html { scroll-padding-top: 138px; }
   html:has(.main > .post) { scroll-padding-top: calc(var(--reading-nav-height, 0px) + 1rem); }
@@ -8,66 +78,51 @@
     top: calc(-1 * var(--nav-offset, 0px));
   }
   .nav-frame {
-    --nav-fade: clamp(2.5rem, 14vw, 3.5rem);
-    position: relative;
-    width: calc(100% + 36px);
-    margin-inline: -18px;
+    width: calc(100% + 2 * var(--page-inset));
+    max-width: none;
+    margin-inline: calc(-1 * var(--page-inset));
   }
-  .nav {
-    padding-inline: 18px 24px;
-    scroll-padding-inline: 12px var(--nav-fade);
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    justify-content: flex-start;
+  .nav { padding-inline: var(--page-inset) calc(var(--page-inset) + 6px); }
+  .lake-intro {
+    /* Leave room for the profile link and all three touch targets. */
+    grid-template-columns: minmax(0, 1fr) minmax(17.25rem, 1fr);
+    margin-block: var(--heading-gap);
+    gap: clamp(1rem, 3.5vw, 2rem);
   }
-  .nav::-webkit-scrollbar { display: none; }
-  .nav--overflowing::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: var(--nav-fade);
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent, var(--bg));
-  }
-  .nav__link { flex: 0 0 auto; white-space: nowrap; }
-}
-@media (max-width: 900px) {
-  .lake-intro { gap: 28px; }
-  .intro-copy h1 { font-size: clamp(2.58rem,5.2vw,3rem); }
+  .intro-copy h1 { font-size: clamp(2.15rem, 6.2cqi, 3rem); margin-block: .875rem; }
   .intro-copy { padding-bottom: 0; }
+  .intro-copy p:not(.overline) { margin-bottom: .375rem; }
+}
+@media (width < 36rem) {
   .image-collection { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-@media (max-width: 720px) {
-  :root { --row-media: 56px; --row-gap: 13px; }
+@container (width < 33rem) {
   .lake-intro {
     grid-template-columns: minmax(0,1fr);
-    margin-block: var(--heading-gap);
     gap: clamp(1rem, 5vw, 1.5rem);
   }
   .intro-copy h1 { font-size: clamp(min(2.6rem, 1.5rem + 7vw), 9vw, 3.5rem); margin: .75rem 0; max-width: 17ch; }
-  .intro-copy p:not(.overline) { margin-bottom: .375rem; }
-  .rotation { width: min(100%, 440px); justify-self: center; }
+  .rotation { width: min(100%, 15rem + 40%); justify-self: center; }
   .rotation figcaption { margin-top: .2rem; }
-  .photo-row { display: grid; }
+}
+@container (33rem <= width < 39rem) {
+  .profile-link svg { display: none; }
+}
+@media (max-width: 720px) {
+  :root { --row-media: 56px; --row-gap: 13px; }
   .brand__name { font-size: 1.43rem; }
   .nav { gap: 23px; }
   .page__title { font-size: min(2.95rem, 1.5rem + 8vw); }
-  .page:not(.resume-page) .page__row { flex-direction: column; align-items: flex-start; }
+  .page:not(.resume-page, .photography) .page__row { flex-direction: column; align-items: flex-start; }
   .work-list > h2 { font-size: 1.66rem; margin-bottom: 8px; }
   .work-row { padding-right: 4px; }
   .work-title, .blog-card__title { font-size: 1.1rem; }
   .work-row p { font-size: .94rem; }
-  .work-row .arrow { margin-left: auto; }
   .work-icon { border-radius: 10px; }
-  .work-category { display: none; }
   .profile-link { gap: 5px; font-size: .86rem; overflow-wrap: anywhere; }
   .art-collections button { font-size: .9rem; }
   .project-card .project-description { font-size: 1rem; }
   .image-collection { gap: 8px; }
-  .art-set .image-collection:has(> :nth-child(4):last-child) img { aspect-ratio: 4/5; }
   .blog-card__excerpt { font-size: .93rem; }
   .post__body { font-size: 1.04rem; }
   .post__body :is(ul, ol) { padding-inline-start: 1.35em; }

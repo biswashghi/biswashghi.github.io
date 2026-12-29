@@ -90,10 +90,11 @@ export default function ImageCollection({ items, onError, preserveAspectRatio = 
                 <PhotoTile key={entry.src} items={items} start={i} open={open} onError={onError} />
               ] : [])}
             </PhotoRows>
-          ) : items.map((entry, i) => (
-            <button key={entry.src} type="button" onClick={() => open(i)} aria-label={`Open ${entry.caption}`}>
-              <img src={entry.src} {...drawing(entry.src, items.length)} alt={entry.caption} loading="lazy" decoding="async"
-                width="600" height="660" referrerPolicy="no-referrer" />
+          ) : items.map(({ src, caption, width = 600, height = 660 }, i) => (
+            <button key={src} type="button" onClick={() => open(i)} aria-label={`Open ${caption}`}
+              style={{ '--drawing-ratio': width / height }}>
+              <img src={src} {...drawing(src)} alt={caption} loading="lazy" decoding="async"
+                width={width} height={height} referrerPolicy="no-referrer" />
             </button>
           ))}
         </div>

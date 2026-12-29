@@ -58,6 +58,7 @@ html { scroll-padding-top: 100px; }
   font: 500 clamp(2.65rem, 6vw, 4.6rem)/1.04 var(--serif);
   letter-spacing: -.055em; margin: 0; text-wrap: balance;
 }
+.page__title { font-size: clamp(2.95rem, 6vw, 4.6rem); }
 .page__lede, .post__lede { margin-top: 10px; color: var(--muted); font-size: 1.09rem; text-wrap: pretty; }
 .button { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); font-weight: 600; }
 .button--ghost { background: transparent; color: var(--ink); border-color: var(--border); }
@@ -200,16 +201,36 @@ html { scroll-padding-top: 100px; }
 }
 .art-set .image-collection button { background: transparent; border-radius: 3px; }
 .image-collection { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
-.art-set .image-collection:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0,1fr)); }
 .image-collection button { background: #e9ebe4; padding: 0; border: 0; border-radius: 8px; overflow: hidden; cursor: zoom-in; }
 .image-collection img { width: 100%; height: auto; aspect-ratio: 4/5; display: block; object-fit: cover; transition: transform 550ms var(--ease); }
-.art-set .image-collection:has(> :nth-child(4):last-child) img { aspect-ratio: 1.27; }
-.photography .image-collection { grid-template-columns: minmax(0, 1fr); }
-.photo-row { display: flex; gap: inherit; }
-.photo-tile { position: relative; flex: var(--photo-ratio, .75) 1 0; min-width: 0; }
+.photography { container-type: inline-size; }
+.photography .image-collection {
+  --photo-gap: clamp(.5rem, 1.7cqi, 1rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--photo-gap);
+}
+.photo-row { display: grid; gap: inherit; }
+.photo-tile { position: relative; min-width: 0; }
 .photo-cover { display: block; width: 100%; }
-@media (min-width: 721px) {
-  .photo-tile:only-child { max-width: calc((100% - 32px) / 3); }
+/* Let adjacent groups of three flow into pairs without remounting albums
+   or losing the selected photo when resizing. */
+@container (28rem <= width < 44rem) {
+  .photography .image-collection { display: flex; flex-wrap: wrap; }
+  .photo-row { display: contents; }
+  .photo-tile {
+    flex: var(--photo-ratio, .75) 1 0;
+    min-width: calc((100% - var(--photo-gap)) / 3);
+  }
+  /* An odd number of covers leaves one unpaired at the end. */
+  .photo-row:nth-child(odd):last-child > :nth-child(odd):last-child,
+  .photo-row:nth-child(even):last-child > :nth-child(even):last-child {
+    max-width: calc((100% - var(--photo-gap)) / 2);
+  }
+}
+@container (width >= 44rem) {
+  .photo-row { display: flex; }
+  .photo-tile { flex: var(--photo-ratio, .75) 1 0; }
+  .photo-tile:only-child { max-width: calc((100% - 2 * var(--photo-gap)) / 3); }
 }
 /* Keep a post's cover dimensions while swapping its photos. */
 .photo-cover img { aspect-ratio: var(--photo-ratio, .75); object-fit: contain; }
@@ -304,7 +325,7 @@ body:has(dialog[open]) { overflow-y: hidden; }
 .resume-contact a { min-width: 0; }
 .resume-chipset, .contact-item { background: transparent; border: none; }
 .contact-page { display: grid; padding-top: var(--page-top); gap: var(--heading-gap) 6%; }
-@media (min-width: 861px) {
+@media (min-width: 45rem) {
   .contact-page { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; }
   /* Share the heading baseline and the start of both columns below it. */
   .contact-page > * { display: grid; grid-row: span 2; grid-template-rows: subgrid; }

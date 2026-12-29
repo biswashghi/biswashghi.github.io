@@ -3,7 +3,7 @@ import ImageCollection from '../components/ImageCollection';
 import ArtUploadPanel from '../components/Admin/ArtUploadPanel';
 import useAdminCredentials from '../components/Admin/useAdminCredentials';
 import useDocumentTitle from '../hooks/useDocumentTitle';
-import buckets from '../data/art.json';
+import buckets from '!!../../scripts/art-loader.cjs!../data/art.json';
 
 const Art = () => {
   const { repoFull, token, hasToken } = useAdminCredentials();
@@ -38,7 +38,7 @@ const Art = () => {
         <section className="art-set" key={bucket.title} aria-label={bucket.title}>
           <p>{bucket.description}</p>
           <ImageCollection items={bucket.drawings.map((drawing, i) => ({
-            src: `/assets/images/drawing/${drawing}`,
+            ...drawing,
             caption: `${bucket.title}, drawing ${i + 1}`,
           }))} />
         </section>

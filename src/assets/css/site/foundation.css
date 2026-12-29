@@ -17,6 +17,7 @@
   --radius: 18px;
   --radius-sm: 12px;
   --max: 1040px;
+  --page-inset: 18px;
 
   --type-page-title: clamp(2.6rem, calc(2.15rem + 1.8vw), 4rem);
   --type-hero-title: clamp(3.2rem, calc(2.5rem + 2vw), 4.5rem);
@@ -154,7 +155,7 @@ code {
 .topbar__inner {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 14px 18px;
+  padding: 14px var(--page-inset);
   display: flex;
   gap: 16px;
   align-items: center;
@@ -209,7 +210,7 @@ code {
 .main {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 28px 18px 40px;
+  padding: 28px var(--page-inset) 40px;
 }
 
 .route-loading {
