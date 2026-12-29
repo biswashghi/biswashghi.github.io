@@ -1,5 +1,25 @@
 export const featuredProjects = [
   {
+    id: 'nein-nein',
+    title: 'Nein Nein',
+    description: 'A daily trivia game where every right answer adds a rule. Say “tiger” and the whole cat family is out. Can you name another animal that fits all the rules in 20 seconds?',
+    highlights: [
+      'Everyone gets the same daily puzzle from a rotation of 24 topics.',
+      'Rare answers score more points and bring tougher rules.',
+      'I built one game engine for the web, iPhone, iPad, Mac, and Android. Download the day’s puzzle once and you can play offline.',
+    ],
+    tags: ['JavaScript', 'SwiftUI', 'Kotlin', 'Node.js'],
+    links: [
+      { label: 'Play Nein Nein', href: 'https://neinnein.bghimire.com/' },
+    ],
+    gallery: [
+      { label: 'Cover', src: '/assets/images/projects/nein-nein/share.png', alt: 'Nein Nein’s purple and red referees wag their fingers under the game title.' },
+      { label: 'Rules', src: '/assets/images/projects/nein-nein/01-rules.jpg', alt: 'The animal round now excludes cats. Four earlier rules still apply.' },
+      { label: 'Penalty', src: '/assets/images/projects/nein-nein/02-penalty.jpg', alt: 'Guessing lamprey breaks the mammal rule and costs five seconds.' },
+      { label: 'Win', src: '/assets/images/projects/nein-nein/06-win.jpg', alt: 'The referees finally say “Ja Ja” after a winning climb to 145 points.' },
+    ],
+  },
+  {
     id: 'novel-tracker',
     title: 'Novel Tracker Extension',
     description: 'A local-first, cross-platform extension for tracking web-novel reading progress across chapter sites.',

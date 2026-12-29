@@ -9,7 +9,7 @@ const Projects = () => {
         <div className="page">
             <header className="page__header">
                 <h1 className="page__title">Projects</h1>
-                <p className="page__lede">A closer look at the project I care about most, followed by notes on everything else.</p>
+                <p className="page__lede">A daily trivia game, a reading tracker, and other things I build outside work.</p>
             </header>
 
             <section className="project-section" aria-labelledby="projects-featured">
@@ -17,9 +17,9 @@ const Projects = () => {
                     <h2 id="projects-featured">Featured Projects</h2>
                 </div>
                 {featuredProjects.map((project) => (
-                    <div key={project.title} className="card card--feature project-flagship">
+                    <article key={project.id} className="card card--feature project-flagship">
                         <ProjectCard {...project} />
-                    </div>
+                    </article>
                 ))}
             </section>
 
