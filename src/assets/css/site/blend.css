@@ -90,22 +90,6 @@
   text-underline-offset: .18em;
 }
 .contact-item__k, .contact-page h2, .post__back { color: var(--accent); }
-.sundays-essay > p {
-  text-indent: clamp(1.1em, 3vw, 1.6em);
-  margin-block: .45em;
-}
-.sundays-essay > p:first-child { margin-top: 0; }
-.sundays-essay > p:last-child { margin-bottom: 0; }
-.post__body .sundays-essay > blockquote {
-  margin: 1.5em 0 1.5em clamp(.25rem, 1.5vw, 1.25rem);
-  padding: 0 0 0 1em;
-  border-inline-start: 3px solid var(--spot);
-  border-radius: 0;
-  background: none;
-  color: var(--ink);
-  line-height: 1.55;
-  text-wrap: pretty;
-}
 .field__input:focus { background: color-mix(in srgb, var(--wash) 60%, white); }
 .resume-block .resume-h { color: var(--major); }
 .prose h2::before {

@@ -20,6 +20,7 @@ const PostComposer = ({ onPublished }) => {
   const slug = customSlug ?? slugify(title);
   const [date, setDate] = useState(todayLocalIsoDate());
   const [excerpt, setExcerpt] = useState('');
+  const [layout, setLayout] = useState('standard');
   const [coverAlt, setCoverAlt] = useState('');
   const [body, setBody] = useState('');
 
@@ -106,6 +107,7 @@ const PostComposer = ({ onPublished }) => {
         slug,
         date,
         excerpt,
+        layout,
         coverAlt,
         body,
         coverFile,
@@ -181,6 +183,7 @@ const PostComposer = ({ onPublished }) => {
               title={title}
               date={date}
               excerpt={excerpt}
+              layout={layout}
               coverAlt={coverAlt}
               coverFile={coverFile}
               body={body}
@@ -203,7 +206,7 @@ const PostComposer = ({ onPublished }) => {
               onChange={(e) => setExtraFiles(e.target.files ? Array.from(e.target.files) : [])}
             />
             <p className="muted admin-help">
-              Choose images you may want inside the post, then insert a ready-made Figure block at the cursor.
+              Insert photos together to group them. Add a paragraph between photos to show them separately.
             </p>
             {extraFiles.filter((file) => file.type && file.type.startsWith('image/')).length ? (
               <div className="figure-insert-list" aria-label="Insert uploaded images">
@@ -226,6 +229,13 @@ const PostComposer = ({ onPublished }) => {
       </div>
 
       <aside className="blog-composer__side" aria-label="Post settings">
+        <div className="field">
+          <label className="field__label" htmlFor="pc-layout">Reading layout</label>
+          <select id="pc-layout" className="field__input" value={layout} onChange={event => setLayout(event.target.value)}>
+            <option value="standard">Standard</option>
+            <option value="essay">Essay</option>
+          </select>
+        </div>
         <div className="field">
           <label className="field__label" htmlFor="pc-slug">
             Slug

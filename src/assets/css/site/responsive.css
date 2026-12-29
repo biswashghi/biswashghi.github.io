@@ -124,7 +124,6 @@
   .project-card .project-description { font-size: 1rem; }
   .image-collection { gap: 8px; }
   .blog-card__excerpt { font-size: .93rem; }
-  .post__body { font-size: 1.04rem; }
   .post__body :is(ul, ol) { padding-inline-start: 1.35em; }
   .resume-page .page__actions .button { font-size: .94rem; }
   .resume-dot { display: none; }

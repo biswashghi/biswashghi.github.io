@@ -250,7 +250,7 @@ const updateArtArchive = (archive, bucketTitle, filename) => {
   return [...archive, { title, description: 'A growing bucket of uploaded visual work.', drawings: [safeFile] }];
 };
 
-export const buildMdxWithFrontmatter = ({ title, slug, date, excerpt, coverSrc, coverAlt, body }) => {
+export const buildMdxWithFrontmatter = ({ title, slug, date, excerpt, layout, coverSrc, coverAlt, body }) => {
   const safeTitle = String(title || '').replace(/"/g, '\\"').trim();
   const safeSlug = String(slug || '').trim();
   const safeDate = String(date || '').trim();
@@ -264,6 +264,7 @@ export const buildMdxWithFrontmatter = ({ title, slug, date, excerpt, coverSrc, 
     `title: "${safeTitle}"`,
     `slug: "${safeSlug}"`,
     `date: "${safeDate}"`,
+    ...(layout === 'essay' ? ['layout: essay'] : []),
     `excerpt: "${safeExcerpt}"`,
     'cover:',
     `  src: "${safeCoverSrc}"`,
@@ -282,6 +283,7 @@ export const publishPostToGitHub = async ({
   slug,
   date,
   excerpt,
+  layout,
   coverAlt,
   body,
   coverFile,
@@ -295,6 +297,7 @@ export const publishPostToGitHub = async ({
     slug,
     date,
     excerpt,
+    layout,
     coverSrc: coverPublic,
     coverAlt,
     body,

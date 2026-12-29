@@ -1,6 +1,6 @@
 import React from 'react';
 import Callout from './Callout';
-import Figure from './Figure';
+import Figure, { Gallery } from './Figure';
 import PlacesMap from './PlacesMap';
 import { articleImage } from '../imageSizes';
 
@@ -25,5 +25,6 @@ export const mdxComponents = {
   img: Img,
   Callout,
   Figure,
+  Gallery,
   PlacesMap,
 };

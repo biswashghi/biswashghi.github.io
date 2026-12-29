@@ -64,3 +64,24 @@ test('a slug follows the full title until explicitly edited and can be reset', (
   fireEvent.blur(slug);
   expect(slug.value).toBe('edited-title');
 });
+
+test('the writing desk previews essay quotes and groups adjacent photos without losing captions', () => {
+  const { container } = render(<AdminSessionProvider><PostComposer /></AdminSessionProvider>);
+  type('Reading layout', 'essay');
+  type('Body (MDX)', [
+    '> **A question?**',
+    '<Figure src="/one.jpg" alt="First" caption="One" />',
+    "<Figure src='/two.jpg' alt='Second' />",
+    'A separate thought.',
+    '<Figure src="/three.jpg" alt="Third" />',
+  ].join('\n\n'));
+  fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+  const article = container.querySelector('.post');
+  expect(article.dataset.layout).toBe('essay');
+  expect(article.querySelector('blockquote strong').textContent).toBe('A question?');
+  expect(article.querySelectorAll('.photo-group img')).toHaveLength(2);
+  expect(article.querySelector('figcaption').textContent).toBe('One');
+  expect(article.querySelector('.post__body > figure img').alt).toBe('Third');
+  type('Reading layout', 'standard');
+  expect(article.dataset.layout).toBe('standard');
+});

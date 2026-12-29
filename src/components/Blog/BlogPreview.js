@@ -1,14 +1,15 @@
 import React, { useLayoutEffect, useState } from 'react';
 import { safeFilename } from '../../blog/publisher';
 import Callout from './Callout';
-import Figure from './Figure';
+import Figure, { Gallery } from './Figure';
+import groupFigures from '../../blog/groupFigures.cjs';
 
 const parseProps = (value) => {
   const props = {};
-  const re = /([A-Za-z0-9_]+)="([^"]*)"/g;
+  const re = /([A-Za-z0-9_]+)=(["'])(.*?)\2/g;
   let match = re.exec(value || '');
   while (match) {
-    props[match[1]] = match[2];
+    props[match[1]] = match[3];
     match = re.exec(value || '');
   }
   return props;
@@ -16,7 +17,7 @@ const parseProps = (value) => {
 
 const renderInline = (text) => {
   const parts = [];
-  const re = /\[([^\]]+)\]\(([^)]+)\)|`([^`]+)`/g;
+  const re = /\[([^\]]+)\]\(([^)]+)\)|`([^`]+)`|\*\*(.+?)\*\*/g;
   let last = 0;
   let match = re.exec(text);
   while (match) {
@@ -27,6 +28,8 @@ const renderInline = (text) => {
           {match[1]}
         </a>
       );
+    } else if (match[4]) {
+      parts.push(<strong key={`${match.index}-strong`}>{match[4]}</strong>);
     } else {
       parts.push(<code key={`${match.index}-code`}>{match[3]}</code>);
     }
@@ -63,7 +66,7 @@ const renderMarkdownBlocks = (text, keyPrefix) => {
       if (trimmed.split('\n').every((line) => /^>\s?/.test(line.trim()))) {
         return (
           <blockquote key={key}>
-            {trimmed.split('\n').map((line) => line.trim().replace(/^>\s?/, '')).join(' ')}
+            <p>{renderInline(trimmed.split('\n').map((line) => line.trim().replace(/^>\s?/, '')).join(' '))}</p>
           </blockquote>
         );
       }
@@ -75,7 +78,7 @@ const renderMarkdownBlocks = (text, keyPrefix) => {
 
 const renderPreviewBody = (body, resolveSrc) => {
   const nodes = [];
-  const re = /<Figure\s+([^>]*)\/>|<Callout\s*([^>]*)>([\s\S]*?)<\/Callout>/g;
+  const re = /<Figure\s+([^>]*)\/>|<Callout\s*([^>]*)>([\s\S]*?)<\/Callout>|<Gallery>([\s\S]*?)<\/Gallery>/g;
   let last = 0;
   let match = re.exec(body || '');
   while (match) {
@@ -83,7 +86,12 @@ const renderPreviewBody = (body, resolveSrc) => {
       nodes.push(...renderMarkdownBlocks(body.slice(last, match.index), `md-${last}`));
     }
 
-    if (match[1]) {
+    if (match[4] !== undefined) {
+      // Keep explicitly separated galleries apart in the preview too.
+      nodes.push(
+        <React.Fragment key={`gallery-${match.index}`}>{renderPreviewBody(match[4], resolveSrc)}</React.Fragment>
+      );
+    } else if (match[1]) {
       const props = parseProps(match[1]);
       nodes.push(
         <Figure
@@ -109,10 +117,13 @@ const renderPreviewBody = (body, resolveSrc) => {
     nodes.push(...renderMarkdownBlocks(String(body || '').slice(last), `md-${last}`));
   }
 
-  return nodes.length ? nodes : <p className="muted">Preview will appear here as you write.</p>;
+  if (!nodes.length) return <p className="muted">Preview will appear here as you write.</p>;
+  return groupFigures(nodes, node => node.type === Figure, figures => (
+    <Gallery key={figures[0].key}>{figures}</Gallery>
+  ));
 };
 
-const BlogPreview = ({ title, date, excerpt, coverAlt, coverFile, body, extraFiles }) => {
+const BlogPreview = ({ title, date, excerpt, layout, coverAlt, coverFile, body, extraFiles }) => {
   const [srcMap, setSrcMap] = useState(new Map());
 
   useLayoutEffect(() => {
@@ -126,7 +137,7 @@ const BlogPreview = ({ title, date, excerpt, coverAlt, coverFile, body, extraFil
   const coverSrc = coverFile && srcMap.get(safeFilename(coverFile.name));
 
   return (
-    <article className="post blog-preview">
+    <article className="post blog-preview" data-layout={layout}>
       <header className="post__head">
         <p className="post__kicker">{date || 'Draft'}</p>
         <h1 className="post__title">{title || 'Untitled draft'}</h1>

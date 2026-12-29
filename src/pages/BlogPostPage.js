@@ -67,7 +67,7 @@ const BlogPostPage = () => {
   }
 
   return (
-    <article className="post" ref={article}>
+    <article className="post" data-layout={post.layout} ref={article}>
       <header className="post__head">
         <p className="post__kicker">
           <Link viewTransition to="/blog" className="post__back">

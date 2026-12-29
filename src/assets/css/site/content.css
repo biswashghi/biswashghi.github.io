@@ -174,15 +174,24 @@
   color: rgba(12, 47, 58, 0.86);
 }
 
+.post {
+  --measure: 42rem;
+  width: 100%;
+  max-width: 58rem;
+  margin: 0 auto;
+  container: article / inline-size;
+}
+
 .post__head {
-  padding: 10px 2px 18px;
-  max-width: 86ch;
+  max-width: var(--measure);
+  margin-inline: auto;
+  padding-block: clamp(1.55rem, 5svh, 3.5rem) clamp(1.25rem, 3.6svh, 2.125rem);
 }
 
 .post__kicker {
-  margin: 0 0 10px;
+  margin: 0 0 clamp(.7rem, 1.6svh, 1.1rem);
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: .95rem;
 }
 
 .post__back {
@@ -197,15 +206,18 @@
 }
 
 .post__title {
-  letter-spacing: -0.02em;
-  font-size: clamp(2.0rem, 4.2vw, 3.0rem);
-  line-height: 1.05;
+  font: 500 clamp(2.4rem, 1.85rem + 2.5vw, 3.9rem)/1.035 var(--serif);
+  letter-spacing: -.047em;
+  text-wrap: balance;
   margin: 0 0 10px;
 }
 
 .post__lede {
   margin: 0;
-  color: rgba(17, 32, 39, 0.78);
+  color: var(--muted);
+  font-size: clamp(1.04rem, 1rem + .16vw, 1.15rem);
+  line-height: 1.5;
+  text-wrap: balance;
 }
 
 .post__cover {
@@ -224,7 +236,15 @@
 }
 
 .post__body {
-  max-width: 86ch;
+  font-size: clamp(1.06rem, .985rem + .24vw, 1.16rem);
+  line-height: 1.7;
+}
+
+@container article (width < 36rem) {
+  .post__head { padding-block: 1.35rem 1.55rem; }
+  .post__kicker { font-size: .9rem; }
+  .post__lede { text-wrap: pretty; }
+  .post__body { line-height: 1.64; }
 }
 
 .prose {
@@ -248,6 +268,7 @@
 
 .prose p {
   margin: 12px 0;
+  text-wrap: pretty;
 }
 
 .prose a {
@@ -258,8 +279,8 @@
 
 .prose hr {
   border: 0;
-  border-top: 1px solid rgba(17, 32, 39, 0.12);
-  margin: 18px 0;
+  border-top: 1px solid var(--border);
+  margin: 1.5em 0;
 }
 
 .prose blockquote {
@@ -286,6 +307,27 @@
   padding: 0;
 }
 
+/* Text shares a reading column. Photos and maps can use the full article. */
+.post__body > :not(.figure, .photo-group, .places-map) {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.post__body > p { margin-block: var(--paragraph-gap, .85em); }
+.post[data-layout="essay"] { --paragraph-gap: .65em; }
+.post[data-layout="essay"] .post__body > p + p { text-indent: 1.3em; }
+.post[data-layout="essay"] .post__body > blockquote {
+  margin-block: 1.2em;
+  padding: 0 0 0 .85em;
+  border-inline-start: 2px solid var(--spot);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 clamp(1.43rem, 1.18rem + .6vw, 1.74rem)/1.28 var(--serif);
+  letter-spacing: -.026em;
+}
+.post[data-layout="essay"] blockquote p { text-wrap: balance; }
+.post[data-layout="essay"] blockquote strong { font-weight: inherit; }
+
 .gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -293,23 +335,64 @@
 }
 
 .figure {
-  margin: 14px 0;
+  margin: clamp(1.3rem, 3.6svh, 2rem) auto;
+  max-width: 30rem;
 }
+.figure[data-shape="landscape"] { max-width: 44rem; }
 
 .figure__img {
   width: 100%;
   height: auto;
+  aspect-ratio: var(--ratio, 4 / 3);
+  object-fit: contain;
   display: block;
-  border-radius: 16px;
+  border-radius: .55rem;
   border: 1px solid rgba(17, 32, 39, 0.10);
   box-shadow: var(--shadow-soft);
   background: rgba(255, 255, 255, 0.70);
 }
 
 .figure__cap {
-  margin-top: 8px;
+  margin-top: .65rem;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+/* Shared row height from intrinsic proportions, without cropping. */
+.photo-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(.5rem, 1.4vw, 1.1rem);
+  margin: clamp(1.5rem, 4svh, 2.3rem) auto;
+}
+.figure-row {
+  display: flex;
+  align-items: start;
+  justify-content: center;
+  gap: inherit;
+}
+.figure-row:not(:has([data-shape="landscape"])) {
+  width: min(100%, 48rem);
+  justify-self: center;
+}
+.figure-row > .figure {
+  flex: var(--ratio, 1) 1 0;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+.post__body > hr:has(+ .photo-group), .photo-group + hr { display: none; }
+
+@container article (width < 36rem) {
+  .figure-row { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .figure-row > .figure { width: 100%; }
+  .figure-row > .figure[data-shape="portrait"] { max-width: 30rem; }
+}
+
+/* Portrait pairs still fit on most phones. */
+@container article (18rem <= width < 36rem) {
+  .figure-row:not(:has(> [data-shape="landscape"], > :nth-child(3))) { display: flex; }
 }
 
 .places-map {

@@ -51,15 +51,15 @@ html { scroll-padding-top: 100px; }
 }
 .main { padding-top: 0; min-height: 76vh; }
 .main::before { content: ""; display: block; border-top: 1px solid var(--border); }
-.page__header, .post__head { padding: var(--page-top) 0 var(--heading-gap); }
+.page__header { padding: var(--page-top) 0 var(--heading-gap); }
 .page__row, .art-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .page__actions:empty { display: none; }
-.page__title, .post__title, .project-title {
+.page__title, .project-title {
   font: 500 clamp(2.65rem, 6vw, 4.6rem)/1.04 var(--serif);
   letter-spacing: -.055em; margin: 0; text-wrap: balance;
 }
 .page__title { font-size: clamp(2.95rem, 6vw, 4.6rem); }
-.page__lede, .post__lede { margin-top: 10px; color: var(--muted); font-size: 1.09rem; text-wrap: pretty; }
+.page__lede { margin-top: 10px; color: var(--muted); font-size: 1.09rem; text-wrap: pretty; }
 .button { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); font-weight: 600; }
 .button--ghost { background: transparent; color: var(--ink); border-color: var(--border); }
 .button:hover { background: #285747; color: white; }
@@ -297,9 +297,7 @@ body:has(dialog[open]) { overflow-y: hidden; }
 .blog-card:hover .blog-card__title { color: var(--accent); }
 .blog-card__excerpt { color: var(--muted); max-width: 63ch; margin: 0; text-wrap: pretty; }
 .blog-card__meta { color: var(--accent); font-size: .86rem; margin-bottom: 3px; }
-.post { max-width: 78ch; margin: 0 auto; }
 .post__body.card, .resume-page .card { padding: 0; background: none; border: 0; }
-.post__body { font-size: 1.12rem; line-height: 1.76; }
 .post__body > :first-child, .post__body blockquote > :first-child { margin-top: 0; }
 .post__body > :last-child, .post__body blockquote > :last-child { margin-bottom: 0; }
 /* Reading position, including browsers without scroll timelines. */

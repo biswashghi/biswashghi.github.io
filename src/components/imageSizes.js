@@ -11,4 +11,7 @@ function variants(src, widths, sizes) {
 export const thumbnail = src => variants(src, [160], '72px');
 export const drawing = src => variants(src, [160, 400, 800],
   '(max-width: 900px) 50vw, min(45vw, 550px)');
-export const articleImage = src => variants(src, [400, 800, 1440], 'min(100vw, 750px)');
+// Lazy figures reserve their aspect ratio, so the browser can pick the
+// smallest preview that fits each photo's actual share of a row.
+export const articleImage = (src, { autoSize = false } = {}) => variants(src, [400, 800, 1440],
+  autoSize ? 'auto, min(100vw, 750px)' : 'min(100vw, 750px)');

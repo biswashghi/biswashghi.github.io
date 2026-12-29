@@ -29,4 +29,10 @@ describe('publisher utilities', () => {
     expect(validateMdxBodySafety('```js\nimport value from "x";\n```')).toBeNull();
     expect(validateMdxBodySafety('import value from "x";')).toMatch(/must not contain import/);
   });
+
+  test('only opts into the essay layout when requested', () => {
+    expect(buildMdxWithFrontmatter({ layout: 'essay' })).toContain('\nlayout: essay\n');
+    expect(buildMdxWithFrontmatter({ layout: 'standard' })).not.toContain('layout:');
+    expect(buildMdxWithFrontmatter({})).not.toContain('layout:');
+  });
 });
