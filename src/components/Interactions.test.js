@@ -2,12 +2,34 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import ContactForm from './Contact/ContactForm';
+import ImageCollection from './ImageCollection';
 import PostComposer from './Blog/PostComposer';
 import AdminSessionProvider from './Admin/AdminSessionProvider';
 
 function type(label, value) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
+
+test('the drawing viewer advances on horizontal swipes and ignores vertical gestures', () => {
+  const drawings = ['Arches', 'Hands'].map(caption => ({ caption, src: `/${caption}.jpg` }));
+  const { container } = render(<ImageCollection items={drawings} />);
+  const dialog = container.querySelector('dialog');
+  // jsdom does not implement showModal.
+  dialog.showModal = () => { dialog.open = true; };
+  fireEvent.click(screen.getByRole('button', { name: 'Open Arches' }));
+
+  const swipe = (from, to) => {
+    const image = dialog.querySelector('.viewer-stage img');
+    fireEvent.touchStart(image, { touches: [from] });
+    fireEvent.touchEnd(image, { changedTouches: [to] });
+    return dialog.querySelector('.viewer-stage img').alt;
+  };
+  const right = { clientX: 200, clientY: 100 };
+  const left = { clientX: 50, clientY: 100 };
+  expect(swipe(right, { clientX: 150, clientY: 200 })).toBe('Arches');
+  expect(swipe(right, left)).toBe('Hands');
+  expect(swipe(left, right)).toBe('Arches');
+});
 
 test('contact fields reject whitespace and recover after a correction', () => {
   render(<ContactForm />);

@@ -28,8 +28,17 @@ const BlogPostPage = () => {
     };
 
     // The article can change height as images, fonts and maps finish loading.
-    const observer = new ResizeObserver(update);
+    const nav = bar.querySelector('.nav-frame');
+    const observer = new ResizeObserver(() => {
+      // When the brand sits above the nav, let just that row scroll away.
+      const offset = nav.offsetTop;
+      bar.style.setProperty('--nav-offset', `${offset}px`);
+      root.style.setProperty('--reading-nav-height', `${bar.offsetHeight - offset}px`);
+      update();
+    });
     observer.observe(article.current);
+    observer.observe(bar);
+    observer.observe(nav);
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     update();
@@ -38,6 +47,8 @@ const BlogPostPage = () => {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
       bar.style.removeProperty('--reading-progress');
+      bar.style.removeProperty('--nav-offset');
+      root.style.removeProperty('--reading-nav-height');
     };
   }, [post]);
 

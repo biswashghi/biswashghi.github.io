@@ -108,14 +108,13 @@ export default function ImageCollection({ items, onError, preserveAspectRatio = 
           }
         }}>
         {item && (
-          <div>
+          <div className="viewer-layout">
             <div className="viewer-controls">
               <span aria-live="polite">{index + 1} / {items.length}</span>
               <button type="button" onClick={() => modal.current.close()}>Close ×</button>
             </div>
             <div className="viewer-stage">
-              <ViewerImage key={item.displaySrc || item.src} item={item} onError={onError}
-                swipe={preserveAspectRatio || renderGallery ? swipe : undefined} />
+              <ViewerImage key={item.displaySrc || item.src} item={item} onError={onError} swipe={swipe} />
               <AlbumThumbnails items={items} index={index} select={select} onError={onError} />
             </div>
             <div className="viewer-controls">

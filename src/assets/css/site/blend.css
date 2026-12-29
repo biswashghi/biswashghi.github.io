@@ -39,13 +39,22 @@
 .intro-copy h1 span, .work-row .arrow, .back:hover, .next-link:hover { color: var(--rust); }
 .profile-link svg { color: var(--spot); }
 .rotate-controls button:nth-child(2) {
-  background: #e1eeea;
+  background-color: #e1eeea;
   color: #105854;
   min-height: 35px;
   min-width: 35px;
   margin-inline: 4px;
 }
-.rotate-controls button:nth-child(2):hover { background: #cbe5dd; }
+.rotate-controls button:nth-child(2):hover { background-color: #cbe5dd; }
+@media (max-width: 720px), (pointer: coarse) {
+  .rotate-controls button, .rotate-controls button:nth-child(2) {
+    min-width: max(44px, 2.75rem);
+    min-height: max(44px, 2.75rem);
+    margin-inline: 0;
+  }
+  /* Keep the colored disc smaller than its touch target. */
+  .rotate-controls button:nth-child(2) { border: .25rem solid transparent; background-clip: padding-box; }
+}
 .button:not(.button--ghost), .project-gallery__controls button[aria-pressed="true"] {
   background: var(--major);
   border-color: var(--major);

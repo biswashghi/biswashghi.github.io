@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Arrow from '../Arrow';
 import ImageCollection from '../ImageCollection';
@@ -35,10 +35,18 @@ function Screenshot({ image, onOpen, primary = false }) {
 }
 
 function BuiltWith({ groups }) {
+  const listId = useId();
+  const [expanded, setExpanded] = useState(false);
   return (
     <section className="story-tools">
-      <h2 className="overline">Built with</h2>
-      <dl>
+      <h2 className="overline">
+        <span>Built with</span>
+        <button type="button" aria-expanded={expanded} aria-controls={listId}
+          onClick={() => setExpanded(open => !open)}>
+          Built with
+        </button>
+      </h2>
+      <dl id={listId}>
         {groups.map(([role, ...tools]) => (
           <div key={role}>
             <dt>{role}</dt>

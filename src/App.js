@@ -50,10 +50,18 @@ const AppShell = () => {
       if (item && nav.scrollWidth > nav.clientWidth) {
         const link = item.getBoundingClientRect();
         const row = nav.getBoundingClientRect();
-        if (link.left < row.left + 10) nav.scrollLeft += link.left - row.left - 18;
-        else if (link.right > row.right - 56) nav.scrollLeft += link.right - row.right + 56;
+        const style = getComputedStyle(nav);
+        const start = row.left + parseFloat(style.scrollPaddingLeft);
+        const end = row.right - parseFloat(style.scrollPaddingRight);
+        if (link.left < start) nav.scrollLeft += link.left - start;
+        else if (link.right > end) nav.scrollLeft += link.right - end;
       }
       updateOverflow();
+    };
+    // Touch focus precedes click. Moving the old active link into view here
+    // would slide the tapped link out from under the finger.
+    const revealFocus = event => {
+      if (event.target.matches(':focus-visible')) reveal();
     };
 
     const observer = new ResizeObserver(reveal);
@@ -61,11 +69,11 @@ const AppShell = () => {
     // Web fonts can change link widths without resizing the nav itself.
     for (const link of nav.children) observer.observe(link);
     reveal();
-    nav.addEventListener('focusin', reveal);
+    nav.addEventListener('focusin', revealFocus);
     nav.addEventListener('scroll', updateOverflow, { passive: true });
     return () => {
       observer.disconnect();
-      nav.removeEventListener('focusin', reveal);
+      nav.removeEventListener('focusin', revealFocus);
       nav.removeEventListener('scroll', updateOverflow);
     };
   }, [pathname]);
