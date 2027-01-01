@@ -16,6 +16,6 @@ module.exports = function postMetaLoader(source) {
   const post = metadata(source, file);
   if (!post) return 'export default null;';
   // Only the selected article needs its compiled MDX. Drafts get no chunk.
-  return `export default { ...${JSON.stringify(post)}, load: () => import(${JSON.stringify('./' + file)}) };`;
+  return `export default { ...${JSON.stringify(post)}, load: () => import(/* webpackChunkName: "post-${post.slug}" */ ${JSON.stringify('./' + file)}) };`;
 };
 module.exports.metadata = metadata;

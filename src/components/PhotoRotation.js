@@ -111,44 +111,45 @@ export default function PhotoRotation() {
     if (slides.length > 1) select((position + slides.length + delta) % slides.length);
   });
 
-  if (!pending && !target) return (
-    <a className="text-link photo-fallback" href={instagramURL} target="_blank" rel="noreferrer">
-      Photography on Instagram <Arrow />
-    </a>
-  );
+  const unavailable = !pending && !target;
 
   return (
     <figure className="rotation" aria-label="Featured photographs"
       onFocus={event => { if (event.target.matches(':focus-visible')) setPaused(true); }}>
-      <div className="rotation-frame" ref={frame} aria-busy={!ready}
+      <div className="rotation-frame" ref={frame} aria-busy={!ready && !unavailable}
         style={{ '--album-ratio': shown?.ratio }}>
-        <Link {...swipe} viewTransition to="/photos" className="rotation-link" aria-label="Browse photography"
-          onPointerEnter={event => setHovered(event.pointerType === 'mouse')} onPointerLeave={() => setHovered(false)}>
-          {[outgoing, current, !ready && target].map(photo => photo && (
-            <Slide key={photo.src} photo={photo} active={photo === current}
-              requested={photo === target && !ready} onReady={setShown} onError={discard} />
-          ))}
-        </Link>
+        {unavailable ? (
+          <a className="text-link photo-fallback" href={instagramURL} target="_blank" rel="noreferrer">
+            Photography on Instagram <Arrow />
+          </a>
+        ) : (
+          <Link {...swipe} to="/photos" className="rotation-link" aria-label="Browse photography"
+            onPointerEnter={event => setHovered(event.pointerType === 'mouse')} onPointerLeave={() => setHovered(false)}>
+            {[outgoing, current, !ready && target].map(photo => photo && (
+              <Slide key={photo.src} photo={photo} active={photo === current}
+                requested={photo === target && !ready} onReady={setShown} onError={discard} />
+            ))}
+          </Link>
+        )}
         {current && <AlbumThumbnails items={slides} index={displayed} onError={discard} select={select} />}
       </div>
-      <figcaption>
+      <figcaption inert={unavailable}>
         <a className="profile-link" href={current?.href || instagramURL} target="_blank" rel="noreferrer">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.25"/><circle cx="17" cy="7" r=".55"/>
           </svg>
           @photos.by.biswash
         </a>
-        {slides.length > 1 && (
-          <div className="rotate-controls">
-            <button type="button" onClick={() => select(previous)} aria-label="Previous post"><Arrow back /></button>
-            <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}>
-              <svg viewBox="0 0 16 16" height="14" width="14" fill="currentColor" aria-hidden="true">
-                <path d={paused ? 'M3 2v12l10-6z' : 'M3 2h3v12H3zm7 0h3v12h-3z'} />
-              </svg>
-            </button>
-            <button type="button" onClick={() => select(next)} aria-label="Next post"><Arrow /></button>
-          </div>
-        )}
+        {/* Reserve the actual button row, including when it wraps on phones. */}
+        <div className="rotate-controls" inert={slides.length < 2}>
+          <button type="button" onClick={() => select(previous)} aria-label="Previous post"><Arrow back /></button>
+          <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}>
+            <svg viewBox="0 0 16 16" height="14" width="14" fill="currentColor" aria-hidden="true">
+              <path d={paused ? 'M3 2v12l10-6z' : 'M3 2h3v12H3zm7 0h3v12h-3z'} />
+            </svg>
+          </button>
+          <button type="button" onClick={() => select(next)} aria-label="Next post"><Arrow /></button>
+        </div>
       </figcaption>
     </figure>
   );

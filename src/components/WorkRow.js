@@ -3,12 +3,11 @@ import { Link } from 'react-router-dom';
 import Arrow from './Arrow';
 import { thumbnail } from './imageSizes';
 
-export default function WorkRow({ to, title, description, category, image, heading: Heading = 'h3', imageTransition, titleTransition }) {
+export default function WorkRow({ to, title, description, category, image, heading: Heading = 'h3', titleTransition }) {
   return (
-    <Link viewTransition className="work-row" data-category={category} to={to}>
+    <Link viewTransition={Boolean(titleTransition)} className="work-row" data-category={category} to={to}>
       {image && (
-        <img className="work-icon" width="72" height="72" src={image} {...thumbnail(image)}
-          style={{ viewTransitionName: imageTransition }} alt="" loading="lazy" />
+        <img className="work-icon" width="72" height="72" src={image} {...thumbnail(image)} alt="" loading="lazy" />
       )}
       <div>
         <Heading className="work-title" style={{ viewTransitionName: titleTransition }}>{title}</Heading>

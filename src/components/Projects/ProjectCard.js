@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Arrow from '../Arrow';
 import ImageCollection from '../ImageCollection';
+import { projectScreenshot } from '../imageSizes';
 import './stories.css';
 
 function Destination({ link, primary }) {
@@ -14,7 +15,7 @@ function Destination({ link, primary }) {
   );
   const className = primary ? 'story-action' : 'story-link';
   return local ? (
-    <Link viewTransition to={link.href} className={className}>
+    <Link to={link.href} className={className}>
       {content}
     </Link>
   ) : (
@@ -25,8 +26,9 @@ function Destination({ link, primary }) {
 }
 
 function Screenshot({ image, onOpen, primary = false }) {
-  const picture = <img src={image.src} alt={image.alt} width={image.width} height={image.height}
-    decoding="async" loading={primary ? 'eager' : 'lazy'} />;
+  const picture = <img src={image.src} {...projectScreenshot(image.src)} alt={image.alt}
+    width={image.width} height={image.height} decoding="async" loading={primary ? 'eager' : 'lazy'}
+    fetchPriority={primary ? 'auto' : 'low'} />;
   return onOpen ? (
     <button type="button" className="story-art" onClick={onOpen} aria-label={`Enlarge image. ${image.alt}`}>
       {picture}

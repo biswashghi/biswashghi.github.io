@@ -66,10 +66,6 @@
   .blog-card__excerpt { grid-column: 1; max-width: 70ch; }
   .blog-card__link:is(:hover, :focus-visible) time { color: var(--ink); }
 }
-@media (max-width: 1200px) {
-  /* Keep the scrollable nav responsive while a route transition finishes. */
-  ::view-transition { pointer-events: none; }
-}
 @media (max-width: 900px) {
   .topbar__inner { align-items: flex-start; flex-direction: column; gap: 5px; padding-bottom: 6px; }
   html { scroll-padding-top: 138px; }

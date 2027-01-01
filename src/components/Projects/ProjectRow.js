@@ -10,7 +10,6 @@ export default function ProjectRow({ project, heading = 'h2' }) {
       description={project.blurb || project.description}
       category={project.category}
       image={project.icon || project.gallery?.[0].src}
-      imageTransition={`artwork-${project.id}`}
     />
   );
 }

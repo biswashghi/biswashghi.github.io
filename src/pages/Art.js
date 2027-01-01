@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import ImageCollection from '../components/ImageCollection';
-import ArtUploadPanel from '../components/Admin/ArtUploadPanel';
 import useAdminCredentials from '../components/Admin/useAdminCredentials';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import buckets from '!!../../scripts/art-loader.cjs!../data/art.json';
+
+const ArtUploadPanel = React.lazy(() => import('../components/Admin/ArtUploadPanel'));
 
 const Art = () => {
   const { repoFull, token, hasToken } = useAdminCredentials();
@@ -46,7 +47,9 @@ const Art = () => {
 
       {hasToken ? (
         <section id="art-upload" className="inline-admin-panel" aria-label="Upload art">
-          <ArtUploadPanel repoFull={repoFull} token={token} />
+          <React.Suspense fallback={null}>
+            <ArtUploadPanel repoFull={repoFull} token={token} />
+          </React.Suspense>
         </section>
       ) : null}
     </div>

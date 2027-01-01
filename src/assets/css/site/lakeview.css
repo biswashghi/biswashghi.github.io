@@ -22,7 +22,7 @@ body { overflow-wrap: anywhere; }
 .bg { display: none; }
 button, input, textarea, select { font: inherit; }
 button { color: inherit; cursor: pointer; }
-html { scroll-padding-top: 100px; }
+html { scroll-padding-top: 100px; scrollbar-gutter: stable; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .main:focus { outline: none; }
 .lightbox :focus-visible { outline-color: white; outline-offset: -2px; }
@@ -41,7 +41,7 @@ html { scroll-padding-top: 100px; }
 .nav__link::after {
   content: ""; position: absolute; inset: auto 6px 5px; height: 1.5px;
   background: var(--accent); transform: scaleX(0); transform-origin: left;
-  transition: transform 260ms var(--ease);
+  transition: transform 150ms var(--ease);
 }
 .nav__link.is-active::after, .nav__link.is-pending::after { transform: scaleX(1); }
 .nav__link.is-pending::after { opacity: .55; }
@@ -126,6 +126,9 @@ html { scroll-padding-top: 100px; }
   max-width: 100%; max-height: 100%; object-fit: contain;
 }
 .rotation figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 7px; gap: 6px; }
+.rotation figcaption[inert], .rotate-controls[inert] { visibility: hidden; }
+.rotation-frame:has(.photo-fallback) { display: grid; background: var(--wash); }
+.rotation-frame .photo-fallback { justify-self: center; }
 .profile-link, .back { color: var(--muted); font-size: .93rem; font-weight: 500; }
 .profile-link:hover, .back:hover { color: var(--accent); }
 .rotate-controls, .viewer-controls { display: flex; align-items: center; }
@@ -346,21 +349,19 @@ body:has(dialog[open]) { overflow-y: hidden; }
 @media (hover:hover) {
   .blog-card__link:hover img, .art-set .image-collection button:hover img { transform: scale(1.04); }
 }
-@keyframes settle {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* Section changes leave the header live. Only article links need a
+   document snapshot to carry their title between the list and the post. */
+@keyframes enterPage { from { opacity: .72; } to { opacity: 1; } }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+::view-transition { pointer-events: none; }
 @media (prefers-reduced-motion:no-preference) {
-  .page, .post, .art-set, .work-list { animation: settle 380ms var(--ease) both; }
+  .page { animation: enterPage 140ms ease-out; }
+  .art-set { animation: appear 180ms ease-out; }
   .project-card, .project-gallery img, .lightbox img { animation: appear 220ms ease-out both; }
   .topbar { view-transition-name: masthead; }
+  ::view-transition-group(*) { animation-timing-function: var(--ease); animation-duration: 190ms; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; }
   ::view-transition-group(masthead) { animation-duration: 0s; }
-  @supports (view-transition-name: updated) {
-    .page, .post, .work-list { animation: none; }
-    ::view-transition-group(*) { animation-timing-function: var(--ease); animation-duration: 340ms; }
-    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 210ms; }
-  }
 }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
