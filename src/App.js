@@ -1,7 +1,14 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, ScrollRestoration, createBrowserRouter, matchRoutes, useLocation, useNavigation } from 'react-router-dom';
 import AdminSessionProvider from './components/Admin/AdminSessionProvider';
 import { getPostBySlug } from './blog/posts';
+import Home from './pages/Home';
+import Projects from './pages/Projects';
+import Photography from './pages/Photography';
+import BlogIndex from './pages/BlogIndex';
+import Art from './pages/Art';
+import Resume from './pages/Resume';
+import Contact from './pages/Contact';
 
 const navClassName = ({ isActive, isPending }) =>
   `nav__link${isActive ? ' is-active' : ''}${isPending ? ' is-pending' : ''}`;
@@ -35,7 +42,7 @@ const AppShell = () => {
   const navRef = useRef(null);
   const [navOverflowing, setNavOverflowing] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const nav = navRef.current;
     if (!nav) return undefined;
 
@@ -94,7 +101,7 @@ const AppShell = () => {
 
       <header className="topbar">
         <div className="topbar__inner">
-          <NavLink viewTransition to="/" end className="brand" aria-label="Go to home">
+          <NavLink to="/" end className="brand" aria-label="Go to home">
             <img className="brand__mark" src="/ahead.svg" width="42" height="42" alt="" />
             <span className="brand__name">Biswash Ghimire</span>
           </NavLink>
@@ -109,7 +116,7 @@ const AppShell = () => {
                 ['/', 'Home'], ['/projects', 'Projects'], ['/photos', 'Photos'],
                 ['/blog', 'Writing'], ['/art', 'Art'], ['/resume', 'Résumé'], ['/contact', 'Contact'],
               ].map(([to, label]) => (
-                <NavLink key={to} viewTransition to={to} end={to === '/'} className={navClassName}>
+                <NavLink key={to} to={to} end={to === '/'} className={navClassName}>
                   {label}
                 </NavLink>
               ))}
@@ -137,18 +144,20 @@ export const router = createBrowserRouter([
         <AppShell />
       </AdminSessionProvider>
     ),
+    // Keep the primary nav ready even while gallery images occupy the network.
+    // Stories, individual posts and authoring tools still load on demand.
     children: [
-      { index: true, lazy: loadRoute(() => import(/* webpackChunkName: "portfolio" */ './pages/Home')) },
-      { path: 'resume', lazy: loadRoute(() => import('./pages/Resume')) },
-      { path: 'blog', lazy: loadRoute(() => import('./pages/BlogIndex')) },
+      { index: true, Component: Home },
+      { path: 'resume', Component: Resume },
+      { path: 'blog', Component: BlogIndex },
       { path: 'blog/new', lazy: loadRoute(() => import('./pages/BlogEditor')) },
-      { path: 'blog/:slug', loader: loadArticle, lazy: loadRoute(() => import('./pages/BlogPostPage')) },
-      { path: 'projects', lazy: loadRoute(() => import(/* webpackChunkName: "portfolio" */ './pages/Projects')) },
-      { path: 'art', lazy: loadRoute(() => import('./pages/Art')) },
-      { path: 'projects/:id', lazy: loadRoute(() => import('./pages/ProjectDetail')) },
-      { path: 'photos', lazy: loadRoute(() => import('./pages/Photography')) },
+      { path: 'blog/:slug', loader: loadArticle, lazy: loadRoute(() => import(/* webpackChunkName: "reader" */ './pages/BlogPostPage')) },
+      { path: 'projects', Component: Projects },
+      { path: 'art', Component: Art },
+      { path: 'projects/:id', lazy: loadRoute(() => import(/* webpackChunkName: "project-detail" */ './pages/ProjectDetail')) },
+      { path: 'photos', Component: Photography },
       { path: 'photo-of-the-month', element: <Navigate to="/photos" replace /> },
-      { path: 'contact', lazy: loadRoute(() => import('./pages/Contact')) },
+      { path: 'contact', Component: Contact },
       { path: 'admin', lazy: loadRoute(() => import('./pages/Admin')) },
       { path: '*', lazy: loadRoute(() => import('./pages/NotFound')) },
     ],

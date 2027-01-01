@@ -37,26 +37,42 @@ export function adjacentPost(photos, index, direction) {
   return previous - photos[previous].albumIndex;
 }
 
+// Home and Photos share one public feed. A quick switch can happen while
+// the first request is still loading. Never cache an error or an empty feed.
+let cachedFeed;
+let pendingFeed;
+
+function readFeed() {
+  return cachedFeed?.expires > Date.now() ? cachedFeed.items : null;
+}
+
+function loadFeed() {
+  if (pendingFeed) return pendingFeed;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  pendingFeed = fetch('/assets/instagram.json', { signal: controller.signal, cache: 'no-cache' })
+    .then(response => response.ok ? response.json() : [])
+    .then(data => {
+      const items = Array.isArray(data) ? data.filter(validPhoto).map(withPreviews) : [];
+      if (items.length) cachedFeed = { items, expires: Date.now() + 5 * 60 * 1000 };
+      return items;
+    })
+    .catch(() => [])
+    .finally(() => {
+      clearTimeout(timeout);
+      pendingFeed = null;
+    });
+  return pendingFeed;
+}
+
 export default function usePhotos() {
-  const [items, setItems] = useState(null);
+  const [items, setItems] = useState(readFeed);
   useEffect(() => {
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => {
-      controller.abort();
-      setItems([]);
-    }, 12000);
-    fetch('/assets/instagram.json', { signal: controller.signal, cache: 'no-cache' })
-      .then(response => response.ok ? response.json() : [])
-      .then(data => {
-        if (!controller.signal.aborted) setItems(Array.isArray(data) ? data.filter(validPhoto).map(withPreviews) : []);
-      })
-      .catch(() => { if (!controller.signal.aborted) setItems([]); })
-      .finally(() => window.clearTimeout(timeout));
-    return () => {
-      window.clearTimeout(timeout);
-      controller.abort();
-    };
-  }, []);
+    if (items !== null) return;
+    let active = true;
+    loadFeed().then(feed => { if (active) setItems(feed); });
+    return () => { active = false; };
+  }, [items]);
 
   const photos = useMemo(() => groupPhotos(items || []), [items]);
   const discard = useCallback(src => {

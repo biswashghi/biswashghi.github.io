@@ -15,7 +15,7 @@ export default function ProjectDetail() {
   const next = allProjects[(current + 1) % allProjects.length];
   return (
     <article className="page project-detail">
-      <Link viewTransition to="/projects" className="back"><Arrow back /> All projects</Link>
+      <Link to="/projects" className="back"><Arrow back /> All projects</Link>
       <ProjectCard key={id} {...project} />
       <Link className="next-link" to={`/projects/${next.id}`}>
         <span>Next project</span> {next.title} <Arrow />

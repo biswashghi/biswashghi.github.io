@@ -20,7 +20,6 @@ const previews = [160, 400, 800, 1440].map(width => ({
   globOptions: {
     caseSensitiveMatch: false,
     ignore: [
-      ...(width > 160 ? ['**/images/projects/**'] : []),
       ...(width > 800 ? ['**/images/drawing/**'] : []),
     ],
   },
