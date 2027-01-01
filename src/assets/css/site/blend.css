@@ -55,7 +55,7 @@
   /* Keep the colored disc smaller than its touch target. */
   .rotate-controls button:nth-child(2) { border: .25rem solid transparent; background-clip: padding-box; }
 }
-.button:not(.button--ghost), .project-gallery__controls button[aria-pressed="true"] {
+.button:not(.button--ghost) {
   background: var(--major);
   border-color: var(--major);
 }
@@ -79,7 +79,6 @@
 }
 .work-row:is(:hover, :focus-visible) .arrow { color: var(--label); }
 .work-row:is(:hover, :focus-visible) .work-title { text-decoration: underline 1px; text-underline-offset: .18em; }
-.project-gallery img { background: var(--paper); }
 .project-highlights li::marker, .resume-dot { color: var(--orange); }
 .project-tag { background: #e9eeea; color: #37554d; }
 

@@ -26,7 +26,6 @@ html { scroll-padding-top: 100px; scrollbar-gutter: stable; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .main:focus { outline: none; }
 .lightbox :focus-visible { outline-color: white; outline-offset: -2px; }
-.project-gallery > a:focus-visible { outline-offset: -3px; }
 .topbar { background: rgba(250,249,244,.95); border: 0; }
 .app:has(.page--home) .topbar { background: var(--bg); backdrop-filter: none; }
 .topbar__inner { min-height: 90px; }
@@ -168,10 +167,6 @@ html { scroll-padding-top: 100px; scrollbar-gutter: stable; }
 .project-highlights { font-size: 1rem; }
 .project-highlights { gap: 10px; margin-bottom: 25px; }
 .project-tag { color: var(--ink); font-size: .83rem; background: #edf0e8; border: 0; }
-.project-gallery { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-.project-gallery__controls { border-color: var(--border); }
-.project-gallery__controls button:focus-visible { outline-offset: -4px; }
-.project-gallery__controls button[aria-pressed="true"]:focus-visible { outline-color: white; }
 .next-link { display: flex; gap: 14px; padding: 25px 0; border-top: 1px solid var(--border); margin-top: 44px; }
 .next-link span { color: var(--muted); margin-right: auto; font-weight: 400; }
 
@@ -357,7 +352,7 @@ body:has(dialog[open]) { overflow-y: hidden; }
 @media (prefers-reduced-motion:no-preference) {
   .page { animation: enterPage 140ms ease-out; }
   .art-set { animation: appear 180ms ease-out; }
-  .project-card, .project-gallery img, .lightbox img { animation: appear 220ms ease-out both; }
+  .project-card, .lightbox img { animation: appear 220ms ease-out both; }
   .topbar { view-transition-name: masthead; }
   ::view-transition-group(*) { animation-timing-function: var(--ease); animation-duration: 190ms; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; }
