@@ -23,11 +23,18 @@ test('colours are only set in theme.css', () => {
   assert.deepEqual(found, ['data/projects.js: #112e3e']);
 });
 
-test('every page in the menu has its own readable colour', () => {
-  const sections = [...read('src/App.js').matchAll(/\['\/(\w*)', '/g)].map(([, name]) => name || 'home');
-  const accents = sections.map(accent);
-  assert.equal(sections.length, 7);
-  assert.equal(new Set(accents).size, sections.length);
+test('pages that hold work have their own colour, and so do their shared links', () => {
+  const theme = read('src/assets/css/theme.css');
+  const own = [...theme.matchAll(/\[data-section="(\w+)"\]/g)].map(([, name]) => name).sort();
+  const shared = new Set([...read('scripts/postbuild.cjs').matchAll(/section: '(\w+)'/g)].map(([, name]) => name));
+  assert.deepEqual(own, ['art', 'blog', 'photos', 'projects']);
+  assert.deepEqual([...shared].sort(), own);
+  assert.equal(new Set([color('rust'), ...own.map(accent)]).size, own.length + 1);
+  // Without this, a menu link to any other page would take the current page's colour.
+  assert.match(theme, /:root, \[data-section\] \{ --accent: var\(--rust\)/);
+});
+
+test('every hue is readable as small text', () => {
   for (const hue of ['rust', 'blue', 'green', 'pink', 'purple', 'teal', 'gold']) {
     for (const behind of ['bg', 'paper', `${hue}-wash`]) assert.ok(contrast(color(hue), color(behind)) >= 4.5, `${hue} on ${behind}`);
   }

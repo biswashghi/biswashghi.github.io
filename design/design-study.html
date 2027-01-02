@@ -112,14 +112,12 @@ summary{cursor:pointer;font-weight:600;color:var(--rust);padding:16px 0;min-heig
 .pair p{color:var(--muted)}
 
 /* Live page sample: same rules as the site */
-.app,.app [data-s=home]{--accent:var(--rust);--wash:#f9e6d9}
+.app,.app [data-s]{--accent:var(--rust);--wash:#f9e6d9}
 .app{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin-top:clamp(28px,4vw,48px);overflow:hidden}
 .app[data-section=projects],.app [data-s=projects]{--accent:#2b6cb0;--wash:#e4eef7}
 .app[data-section=photos],.app [data-s=photos]{--accent:#2f7a37;--wash:#e6f0e2}
 .app[data-section=blog],.app [data-s=blog]{--accent:#b52f69;--wash:#f9e4ea}
 .app[data-section=art],.app [data-s=art]{--accent:#8047a3;--wash:#eee6f2}
-.app[data-section=resume],.app [data-s=resume]{--accent:#0f7570;--wash:#deede9}
-.app[data-section=contact],.app [data-s=contact]{--accent:#8f5c00;--wash:#fbeed0}
 .app header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 28px;padding:18px clamp(18px,3vw,36px)}
 .app nav{display:flex;flex-wrap:wrap;gap:0 clamp(14px,1.8vw,26px)}
 .app nav button{background:none;border:0;min-height:44px;padding:10px 4px;font-weight:600;font-size:.96rem;position:relative}
@@ -167,7 +165,7 @@ summary{cursor:pointer;font-weight:600;color:var(--rust);padding:16px 0;min-heig
 .navs .on{color:#b52f69;box-shadow:inset 0 -2px #b52f69}.stop.w::after{background:#b52f69}
 .ph{font:500 1.85rem/1.18 var(--serif);letter-spacing:-.025em}
 .ph::before{content:"";display:inline-block;width:20px;height:3px;margin-right:10px;vertical-align:middle;background:#b52f69}
-.dot{color:#0f7570;margin:0 .35em}
+.dot{color:var(--rust);margin:0 .35em}
 .bar{background:var(--paper);border:1px solid var(--border);border-bottom:0;padding:16px 18px;position:relative}
 .bar::after{content:"";position:absolute;inset:auto 0 0;height:2px;width:42%;background:#b52f69}
 
@@ -288,10 +286,10 @@ footer{padding:36px var(--gut) 56px;color:var(--muted);font-size:.95rem}
 
   <div class="pair sub">
     <div><div class="big stop">Orange</div><h3>Orange is for the logo</h3><p>It measures 3.8 to 1 against paper. That is plenty for a dot, but short of the 4.5 that small text needs.</p></div>
-    <div><div class="big" style="color:var(--rust)">Rust</div><h3>Rust is for the homepage</h3><p>The same hue, darkened to 5.8 to 1, so its links and labels stay readable. Keep it off ink, where it drops to 2.0. Orange holds 3.0 there.</p></div>
+    <div><div class="big" style="color:var(--rust)">Rust</div><h3>Rust is for Home, Résumé and Contact</h3><p>The same hue, darkened to 5.8 to 1, so links and labels stay readable. Keep it off ink, where it drops to 2.0. Orange holds 3.0 there.</p></div>
   </div>
 
-  <div class="sub"><h2>One colour for each page</h2><p>Use the menu in this sample. The paper, ink and logo stay put. One colour does the dots, lines, links and buttons, and each menu underline already has the colour of the page it leads to.</p>
+  <div class="sub"><h2>One colour on each page</h2><p>Use the menu in this sample. Projects, Photos, Writing and Art each have their own colour, and the other pages share rust. That colour does the dots, lines, links and buttons, and each menu underline already has the colour of the page it leads to.</p>
   <div class="app" id="app" data-section="home">
     <header><div class="lock"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mark"/></svg><span>Biswash Ghimire</span></div><nav aria-label="Sample sections" id="menu"></nav></header>
     <div class="body"><div class="title stop" id="title"></div><p class="lede" id="lede"></p>
@@ -299,7 +297,7 @@ footer{padding:36px var(--gut) 56px;color:var(--muted);font-size:.95rem}
     <div class="hues" id="hues"></div>
   </div></div>
 
-  <div class="sub"><h2>A dot for each shared link</h2><p>On the site, the logo’s dot is always orange. On a shared link it takes the colour of the section, so you can tell a post from a project before reading the title. Select one to copy its SVG.</p>
+  <div class="sub"><h2>A dot for each shared link</h2><p>On the site, the logo’s dot is always orange. On a shared link it takes the same colour as its page, so you can tell a post from a project before reading the title. Home, Résumé and Contact links keep it orange. Select one to copy its SVG.</p>
   <div class="tiles" id="tiles"></div></div>
 
   <div class="sub"><h2>Labels for kinds of work</h2><p>Each kind borrows one of the page colours, on its own pale wash. All of them clear 4.5 to 1.</p>
@@ -324,7 +322,7 @@ footer{padding:36px var(--gut) 56px;color:var(--muted);font-size:.95rem}
     <div><div class="over">Michigan, USA</div><small>The same dot, 8 pixels wide, opens the line above the homepage greeting.</small></div>
     <div><div class="navs"><span>Home</span><span>Projects</span><span class="on">Writing</span><span>Art</span></div><small>A 2-pixel bar marks the page you are on. It draws in from the left.</small></div>
     <div><div class="ph">The first week</div><small>Headings inside a post start with a short bar, 20 by 3 pixels. It takes the section’s colour.</small></div>
-    <div><div>Phone <span class="dot">•</span> Email <span class="dot">•</span> LinkedIn</div><small>On the résumé page, teal dots separate the contact details.</small></div>
+    <div><div>Phone <span class="dot">•</span> Email <span class="dot">•</span> LinkedIn</div><small>On the résumé page, rust dots separate the contact details.</small></div>
     <div><div class="bar">A Month in NYC, Day by Day</div><small>While you read a post, a bar fills along the bottom of the header.</small></div>
   </div>
   <div class="two sub" style="align-items:start">
@@ -466,8 +464,8 @@ $('#tiles').innerHTML=DOTS.map(([n,c])=>`<button type="button">${svgOf(INK,c).re
 [...$('#tiles').children].forEach((b,i)=>b.onclick=()=>copy(svgOf(INK,DOTS[i][1]),`the ${DOTS[i][0]} logo`));
 const sw=([n,h,t,use],cls='')=>`<button type="button" class="swatch ${cls}" data-h="${h}" style="--c:${h};--t:${t}"><b>${n}</b><span>${h}</span>${use?`<span>${use}</span>`:''}</button>`;
 $('#field').innerHTML=sw(['Paper','#faf9f4','#163c33','Page background'],'tall')+sw(['Ink','#163c33','#faf9f4','Text and lines in the logo'],'tall')
- +sw(['Orange','#db522a','#163c33','The dot in the logo'].map((v,i)=>i===2?'#10211d':v))+sw(['Muted','#52645d','#faf9f4','Supporting text'])+sw(['Rust','#ac3d19','#faf9f4','The homepage’s colour'])+sw(['Line','#d4dcd3','#163c33','Dividers']);
-const SETS={home:['#ac3d19','#f9e6d9','Rust'],projects:['#2b6cb0','#e4eef7','Blue'],photos:['#2f7a37','#e6f0e2','Green'],blog:['#b52f69','#f9e4ea','Pink'],art:['#8047a3','#eee6f2','Purple'],resume:['#0f7570','#deede9','Teal'],contact:['#8f5c00','#fbeed0','Gold']};
+ +sw(['Orange','#db522a','#163c33','The dot in the logo'].map((v,i)=>i===2?'#10211d':v))+sw(['Muted','#52645d','#faf9f4','Supporting text'])+sw(['Rust','#ac3d19','#faf9f4','Home, Résumé, Contact'])+sw(['Line','#d4dcd3','#163c33','Dividers']);
+const SETS={home:['#ac3d19','#f9e6d9','Rust'],projects:['#2b6cb0','#e4eef7','Blue'],photos:['#2f7a37','#e6f0e2','Green'],blog:['#b52f69','#f9e4ea','Pink'],art:['#8047a3','#eee6f2','Purple'],resume:['#ac3d19','#f9e6d9','Rust'],contact:['#ac3d19','#f9e6d9','Rust']};
 const PAGES=[['home','Home','Hi, I’m Biswash','',0],['projects','Projects','Projects','',0],['photos','Photos','Photography','',0],['blog','Writing','Writing','Mostly writing these so I remember what I did a few years from now.'],['art','Art','Art','Some drawings from my architecture classes and whatever else made it into my sketchbooks.'],['resume','Résumé','Résumé',''],['contact','Contact','Contact','Feel free to reach out.']];
 $('#menu').innerHTML=PAGES.map(p=>`<button type="button" data-s="${p[0]}">${p[1]}</button>`).join('');
 function section(id){

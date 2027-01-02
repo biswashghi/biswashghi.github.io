@@ -93,7 +93,7 @@ async function writePages() {
       description: 'Some drawings from my architecture classes and whatever else made it into my sketchbooks.',
       src: '/assets/images/drawing/architecture/02-shell-studies.jpeg',
     },
-    resume: { title: 'Resume' },
+    resume: { title: 'Résumé' },
     contact: { title: 'Contact' },
     // scripts/instagram.cjs swaps this card for the newest photograph.
     photos: { title: 'Photography', section: 'photos', src: PORTRAIT },

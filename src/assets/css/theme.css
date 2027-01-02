@@ -26,15 +26,15 @@
   --gold-wash: #fbeed0;
 }
 
-/* One hue per page, for its dots, lines, links and buttons. Menu links carry the
-   page they lead to, so they already have its colour. Orange is only in the logo. */
-:root, [data-section="home"] { --accent: var(--rust); --wash: var(--rust-wash); }
+/* One hue per page, for its dots, lines, links and buttons. Pages that hold work have
+   their own, which also colours the dot on their shared links; the rest are rust.
+   Menu links carry the page they lead to, so they already have its colour. Orange is
+   only in the logo. */
+:root, [data-section] { --accent: var(--rust); --wash: var(--rust-wash); }
 [data-section="projects"] { --accent: var(--blue); --wash: var(--blue-wash); }
 [data-section="photos"] { --accent: var(--green); --wash: var(--green-wash); }
 [data-section="blog"] { --accent: var(--pink); --wash: var(--pink-wash); }
 [data-section="art"] { --accent: var(--purple); --wash: var(--purple-wash); }
-[data-section="resume"] { --accent: var(--teal); --wash: var(--teal-wash); }
-[data-section="contact"] { --accent: var(--gold); --wash: var(--gold-wash); }
 
 /* Labels for kinds of work. */
 [data-category] { --label: var(--ink); --tint: var(--fill); }
