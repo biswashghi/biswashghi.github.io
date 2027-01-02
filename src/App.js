@@ -2,6 +2,7 @@ import React, { Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, ScrollRestoration, createBrowserRouter, matchRoutes, useLocation, useNavigation } from 'react-router-dom';
 import AdminSessionProvider from './components/Admin/AdminSessionProvider';
 import { getPostBySlug } from './blog/posts';
+import Logo from './components/Logo';
 import Home from './pages/Home';
 import Projects from './pages/Projects';
 import Photography from './pages/Photography';
@@ -100,7 +101,7 @@ const AppShell = () => {
       <header className="topbar">
         <div className="topbar__inner">
           <NavLink to="/" end className="brand" aria-label="Go to home">
-            <img className="brand__mark" src="/ahead.svg" width="42" height="42" alt="" />
+            <Logo className="brand__mark" width="42" height="42" />
             <span className="brand__name">Biswash Ghimire</span>
           </NavLink>
 

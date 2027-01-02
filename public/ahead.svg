@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <path d="M7 21H58M7 48H38M7 75H30.75A30 30 0 0 0 54.75 63L72 40"
-        fill="none" stroke="#163c33" stroke-width="10" />
-  <circle cx="87" cy="20" r="10" fill="#db522a" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" color="#163c33">
+  <!-- For the browser tab. On the site, src/components/Logo.js gives the lines the page's own text colour. -->
+  <style>@media (prefers-color-scheme: dark) { svg { color: #edf1e9 } }</style>
+  <g id="mark">
+    <path d="M7 21H58M7 48H38M7 75H30.75A30 30 0 0 0 54.75 63L72 40"
+          fill="none" stroke="currentColor" stroke-width="10" />
+    <circle cx="87" cy="20" r="10" fill="#db522a" />
+  </g>
 </svg>

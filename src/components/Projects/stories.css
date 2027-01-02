@@ -64,10 +64,10 @@
   padding: 12px 19px;
   border-radius: 7px;
   background: var(--ink);
-  color: white;
+  color: var(--paper);
 }
 .story-action:hover {
-  background: color-mix(in srgb, var(--ink) 90%, white);
+  background: color-mix(in srgb, var(--ink) 90%, var(--bg));
 }
 .story-stores {
   margin-top: 16px;
@@ -104,7 +104,7 @@ button.story-art {
   transition: box-shadow 250ms var(--ease);
 }
 @media (hover: hover) {
-  button.story-art:hover { box-shadow: 0 0 0 1px var(--border), 0 7px 22px color-mix(in srgb, var(--ink) 7%, transparent); }
+  button.story-art:hover { box-shadow: 0 0 0 1px var(--border), 0 7px 22px color-mix(in srgb, var(--night) 7%, transparent); }
 }
 .story-body {
   border-top: 1px solid var(--border);

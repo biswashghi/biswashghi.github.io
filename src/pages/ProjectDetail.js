@@ -4,13 +4,13 @@ import { allProjects } from '../data/projects';
 import ProjectCard from '../components/Projects/ProjectCard';
 import Arrow from '../components/Arrow';
 import useDocumentTitle from '../hooks/useDocumentTitle';
-import NotFound from './NotFound';
+import NotFound, { NOT_FOUND } from './NotFound';
 
 export default function ProjectDetail() {
   const { id } = useParams();
   const current = allProjects.findIndex(p => p.id === id);
   const project = allProjects[current];
-  useDocumentTitle(project?.title);
+  useDocumentTitle(project ? project.title : NOT_FOUND);
   if (!project) return <NotFound />;
   const next = allProjects[(current + 1) % allProjects.length];
   return (

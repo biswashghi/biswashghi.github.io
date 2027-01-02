@@ -14,14 +14,16 @@ const root = path.resolve(__dirname, '..');
 const SIZE = { width: 1200, height: 630 };
 const MARGIN = 60;
 
-// The site's own colours, so the cards always match it.
+// The site's own colours, so the cards always match it. Each light value comes first,
+// and cards are always light because they can't know the reader's setting.
 const css = fs.readFileSync(path.join(root, 'src/assets/css/theme.css'), 'utf8');
 const color = name => css.match(new RegExp(`--${name}: (#\\w+);`))[1];
 const accent = section => color(css.match(new RegExp(`\\[data-section="${section}"\\] \\{ --accent: var\\(--(\\w+)\\)`))[1]);
 
 // The logo stays orange on the site and the homepage's card. On other cards its dot
 // takes the section's colour. The mark fills x 7 to 97 and y 10 to 80 of its square.
-const logo = fs.readFileSync(path.join(root, 'public/ahead.svg'), 'utf8').replace(/^[\s\S]*?<svg[^>]*>|<\/svg>[\s\S]*$/g, '');
+const logo = fs.readFileSync(path.join(root, 'public/ahead.svg'), 'utf8').match(/<g id="mark">[\s\S]*<\/g>/)[0]
+  .replace('currentColor', color('ink'));
 const mark = section => logo.replace(/(<circle[^>]*fill=")[^"]+/, `$1${accent(section)}`);
 
 const tile = section => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 164">

@@ -1,6 +1,9 @@
 /* Every colour on the site is set here. Change one here and the pages, labels, menu
-   and shared-link cards (scripts/share-card.cjs) all follow. */
+   and shared-link cards (scripts/share-card.cjs) all follow. Dark mode follows the
+   visitor's system setting and only needs its own values below. */
 :root {
+  color-scheme: light dark;
+
   --bg: #faf9f4;
   --paper: #fffefa;
   --fill: #e9ede6;
@@ -24,6 +27,38 @@
   --teal-wash: #deede9;
   --gold: #8f5c00;
   --gold-wash: #fbeed0;
+
+  --map-tiles: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101a17;
+    --paper: #17231f;
+    --fill: #1f2e29;
+    --border: #30423c;
+    --muted: #a5b5ae;
+    --ink: #edf1e9;
+    --night: #08100e;
+
+    --rust: #f0875f;
+    --rust-wash: #3a2018;
+    --blue: #7db4ee;
+    --blue-wash: #182c42;
+    --green: #7fc788;
+    --green-wash: #1a3220;
+    --pink: #f08bb4;
+    --pink-wash: #3c1c2a;
+    --purple: #c79be3;
+    --purple-wash: #2f2139;
+    --teal: #62c4bd;
+    --teal-wash: #143230;
+    --gold: #dfb04f;
+    --gold-wash: #352a12;
+
+    /* Turns the light street map dark but keeps its water blue and parks green. */
+    --map-tiles: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9);
+  }
 }
 
 /* One hue per page, for its dots, lines, links and buttons. Pages that hold work have
