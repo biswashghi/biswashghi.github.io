@@ -35,7 +35,7 @@ test('renders bounded previews without saving originals or dropping unavailable 
   assert.equal(width / height, 0.75);
   assert.ok(width <= 900 && height <= 1200);
   const files = await readdir(join(dir, 'instagram'));
-  assert.deepEqual(files.sort(), [preview + '-thumb.webp', preview + '.webp']);
+  assert.deepEqual(files.sort(), [preview + '-thumb.webp', preview + '.jpg', preview + '.webp']);
   const thumb = await sharp(join(dir, 'instagram', files[0])).metadata();
   assert.equal(thumb.width, 128);
   assert.equal(thumb.height, 128);

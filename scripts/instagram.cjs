@@ -2,6 +2,8 @@ const { mkdir, writeFile } = require('node:fs/promises');
 const { createHash } = require('node:crypto');
 const sharp = require('sharp');
 const { join } = require('node:path');
+const { writePhotoPages } = require('./page-previews.cjs');
+const { sign } = require('./share-card.cjs');
 
 const GRAPH = 'https://graph.facebook.com/v27.0/';
 const ACCOUNT = '17841436229245974';
@@ -88,6 +90,8 @@ async function addPreviews(photos, assets, request = fetch) {
     const { width, height } = await image.clone()
       .resize(900, 1200, { fit: 'inside', withoutEnlargement: true })
       .webp({ quality: 82 }).toFile(join(dir, id + '.webp'));
+    // Link previews need a JPEG, since not every app shows WebP.
+    await (await sign(image.clone().resize(width, height), 'photos')).toFile(join(dir, id + '.jpg'));
     await image.resize(128, 128).webp({ quality: 78 }).toFile(join(dir, id + '-thumb.webp'));
     return { ...photo, preview: id, width, height };
   }
@@ -104,10 +108,12 @@ async function addPreviews(photos, assets, request = fetch) {
 async function refresh(token, { local = false } = {}) {
   const photos = await getFeed(token);
   if (JSON.stringify(photos).includes(token)) throw new Error('Unsafe Instagram response.');
-  const assets = join(__dirname, '../dist/assets');
+  const dist = join(__dirname, '../dist');
+  const assets = join(dist, 'assets');
   const feed = await addPreviews(photos, assets);
   console.log('Instagram previews generated:', feed.filter(p => p.preview).length);
   await writeFile(join(assets, 'instagram.json'), JSON.stringify(feed));
+  writePhotoPages(feed, dist);
   if (local) await writeFile(join(__dirname, '../src/assets/instagram.json'), JSON.stringify(photos));
   return photos.length;
 }

@@ -27,6 +27,8 @@ export const featuredProjects = [
     category: 'Game',
     blurb: 'A daily trivia game where the rules pile up as you play.',
     icon: '/assets/images/projects/nein-nein/share.png',
+    // The picture on the link preview, if it isn't the middle of the first gallery image, or the part or background to use.
+    share: { src: '/assets/images/projects/nein-nein/share.png' },
     title: 'Nein Nein',
     description:
       'Name an animal. Now name another one that isn’t in the cat family. The rules keep piling up, and a wrong answer costs you time.',
@@ -71,6 +73,7 @@ export const featuredProjects = [
     category: 'Tool',
     blurb: 'A browser extension that automatically advances your bookmark as you read.',
     icon: '/assets/images/projects/novel-tracker/icon-128.png',
+    share: { crop: { left: 450, top: 64, width: 830, height: 436 } },
     title: 'Novel Tracker',
     description:
       'On supported sites, I only have to bookmark a web novel once. As I read from one chapter to the next, Novel Tracker moves my bookmark forward automatically.',
@@ -158,6 +161,10 @@ export const projectSections = [
         category: 'Tool',
         title: 'Personal Site & Blog',
         icon: '/ahead.svg',
+        share: {
+          src: '/assets/images/projects/personal-site/post.png',
+          crop: { left: 0, top: 84, width: 1000, height: 525 },
+        },
         blurb: 'The editor I use for travel stories, photos and maps.',
         description:
           'I wanted a little corner of the internet to call my own. Mostly, I wanted somewhere to write.',
@@ -202,6 +209,7 @@ export const projectSections = [
         category: 'Platform',
         title: 'VPS Deploy',
         icon: '/assets/images/projects/vps-deploy/server.svg',
+        share: { background: '#112e3e' },
         blurb: 'How I run several side projects on one virtual server.',
         description:
           'I wanted a cheap place to try out new ideas. Now I’ve got Nein Nein, Novel Tracker, all my other sites and a few internal apps running on one VPS.',

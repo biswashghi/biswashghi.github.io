@@ -1,3 +1,4 @@
+@import "./theme.css";
 @import "./site/foundation.css";
 @import "./site/content.css";
 @import "./site/components.css";

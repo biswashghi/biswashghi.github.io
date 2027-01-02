@@ -40,10 +40,13 @@ function PhotoTile({ items, start, open, onError }) {
   );
 }
 
-export default function ImageCollection({ items, onError, preserveAspectRatio = false, renderGallery }) {
-  const [selectedSrc, setSelectedSrc] = useState(null);
+// Photography passes `selected` and `onSelect` to keep the open photo in the address.
+export default function ImageCollection({ items, onError, preserveAspectRatio = false, renderGallery, selected, onSelect }) {
+  const [ownSrc, setOwnSrc] = useState(null);
+  const selectedSrc = onSelect ? selected : ownSrc;
+  const select = onSelect || (item => setOwnSrc(item?.src));
   const index = selectedSrc ? items.findIndex(entry => entry.src === selectedSrc) : -1;
-  const open = i => setSelectedSrc(items[i].src);
+  const open = i => select(items[i]);
 
   return (
     <>
@@ -64,7 +67,7 @@ export default function ImageCollection({ items, onError, preserveAspectRatio = 
           ))}
         </div>
       )}
-      <ImageViewer items={items} index={index} onSelect={open} onClose={() => setSelectedSrc(null)} onError={onError} />
+      <ImageViewer items={items} index={index} onSelect={open} onClose={() => select(null)} onError={onError} />
     </>
   );
 }

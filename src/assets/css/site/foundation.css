@@ -1,22 +1,6 @@
 :root {
   --serif: "Newsreader Variable", Georgia, serif;
   --sans: "DM Sans Variable", system-ui, sans-serif;
-  --bg: #fbf7f0;
-  --paper: rgba(255, 255, 255, 0.78);
-  --paper-strong: rgba(255, 255, 255, 0.92);
-  --ink: #112027;
-  --muted: rgba(17, 32, 39, 0.72);
-  --border: rgba(17, 32, 39, 0.12);
-
-  --accent: #0c2f3a;
-  --accent-2: #d46d3a;
-  --accent-3: #2aa8a2;
-
-  --shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
-  --shadow-soft: 0 10px 24px rgba(15, 23, 42, 0.10);
-  --radius: 18px;
-  --radius-sm: 12px;
-  --max: 1040px;
   --page-inset: 18px;
 
   --type-page-title: clamp(2.6rem, calc(2.15rem + 1.8vw), 4rem);
@@ -60,8 +44,8 @@ code {
   font-size: 0.95em;
   padding: 0 0.35em;
   border-radius: 8px;
-  background: rgba(12, 47, 58, 0.06);
-  border: 1px solid rgba(12, 47, 58, 0.10);
+  background: var(--fill);
+  border: 1px solid var(--border);
 }
 
 .skip-link {
@@ -69,7 +53,7 @@ code {
   left: -999px;
   top: 12px;
   padding: 10px 12px;
-  background: var(--paper-strong);
+  background: var(--paper);
   border: 1px solid var(--border);
   border-radius: 12px;
   z-index: 50;
@@ -84,33 +68,6 @@ code {
   position: relative;
 }
 
-.bg {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(1400px 600px at 18% 8%, rgba(212, 109, 58, 0.16), transparent 60%),
-    radial-gradient(1200px 700px at 88% 14%, rgba(42, 168, 162, 0.16), transparent 56%),
-    radial-gradient(900px 600px at 52% 92%, rgba(12, 47, 58, 0.14), transparent 60%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0));
-}
-
-.bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.08;
-  background-image:
-    repeating-linear-gradient(
-      45deg,
-      rgba(17, 32, 39, 0.18),
-      rgba(17, 32, 39, 0.18) 1px,
-      transparent 1px,
-      transparent 9px
-    );
-  pointer-events: none;
-}
-
 .modal {
   width: min(480px, 100% - 36px);
   max-height: 90dvh;
@@ -120,7 +77,7 @@ code {
   color: var(--ink);
   background: var(--paper);
 }
-.modal::backdrop { background: #091b1680; }
+.modal::backdrop { background: color-mix(in srgb, var(--night) 50%, transparent); }
 .modal__dialog { padding: 18px; }
 
 .modal__head {
@@ -129,7 +86,7 @@ code {
   justify-content: space-between;
   gap: 12px;
   padding: 6px 6px 12px;
-  border-bottom: 1px solid rgba(17, 32, 39, 0.10);
+  border-bottom: 1px solid var(--border);
   margin-bottom: 12px;
 }
 
@@ -148,8 +105,8 @@ code {
   top: 0;
   z-index: 20;
   backdrop-filter: blur(16px);
-  background: rgba(251, 247, 240, 0.74);
-  border-bottom: 1px solid rgba(17, 32, 39, 0.10);
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
 }
 
 .topbar__inner {

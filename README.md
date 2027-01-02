@@ -158,7 +158,10 @@ The feed finishes the last post if the cutoff falls inside a carousel.
 The /photos gallery groups photos by post, preserving Instagram order.
 Tap a thumbnail or swipe a gallery tile to browse its carousel. Swipe in the viewer or on the
 homepage to browse the whole feed. Arrows jump to the cover of the next
-or previous post. Videos are skipped. No images are stored
+or previous post. Videos are skipped. Each photo has its own link, such as
+/photos/DhpOdiJO3Pg, which opens it in the gallery and shows it as the link
+preview. Once a photo leaves the newest 30, its link opens the gallery instead.
+No images are stored
 in the repository or downloaded by the build.
 
 Pages refreshes the feed on every main deploy, manual run and every six hours.
