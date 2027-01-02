@@ -3,7 +3,7 @@ import ResumeSection from '../components/Resume/ResumeSection';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const Resume = () => {
-  useDocumentTitle('Resume');
+  useDocumentTitle('Résumé');
   return (
     <div className="page resume-page">
       <header className="page__header">
