@@ -6,11 +6,6 @@ const datasets = {
   'nyc-2026': () => import('../../data/places/nyc-2026.json'),
 };
 
-const COLORS = {
-  event: '#d46d3a',
-  food: '#2aa8a2',
-};
-
 const escapeHtml = (value) =>
   String(value)
     .replace(/&/g, '&amp;')
@@ -62,9 +57,8 @@ const PlacesMap = ({ dataset, height = 560 }) => {
         places.forEach((place) => {
           L.circleMarker([place.lat, place.lng], {
             radius: 7,
-            color: '#112027',
             weight: 1,
-            fillColor: COLORS[place.type] || '#112027',
+            className: `places-map__pin places-map__pin--${place.type}`,
             fillOpacity: 0.9,
           })
             .addTo(map)
@@ -100,8 +94,8 @@ const PlacesMap = ({ dataset, height = 560 }) => {
     <div className="places-map">
       <div ref={canvasRef} className="places-map__canvas" style={{ height }} role="region" aria-label="Map of places" />
       <p className="places-map__legend">
-        <span className="places-map__key" style={{ background: COLORS.event }} /> Events
-        <span className="places-map__key" style={{ background: COLORS.food }} /> Food &amp; drink
+        <span className="places-map__key places-map__key--event" /> Events
+        <span className="places-map__key places-map__key--food" /> Food &amp; drink
         <span className="muted"> — click a pin. Harriman is up north; zoom out to see it.</span>
       </p>
       {status === 'error' ? <p className="muted">The map couldn't load.</p> : null}

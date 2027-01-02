@@ -97,8 +97,6 @@ const AppShell = () => {
         Skip to content
       </a>
 
-      <div className="bg" aria-hidden="true" />
-
       <header className="topbar">
         <div className="topbar__inner">
           <NavLink to="/" end className="brand" aria-label="Go to home">
@@ -116,7 +114,7 @@ const AppShell = () => {
                 ['/', 'Home'], ['/projects', 'Projects'], ['/photos', 'Photos'],
                 ['/blog', 'Writing'], ['/art', 'Art'], ['/resume', 'Résumé'], ['/contact', 'Contact'],
               ].map(([to, label]) => (
-                <NavLink key={to} to={to} end={to === '/'} className={navClassName}>
+                <NavLink key={to} to={to} end={to === '/'} className={navClassName} data-section={to.slice(1) || 'home'}>
                   {label}
                 </NavLink>
               ))}
@@ -155,7 +153,8 @@ export const router = createBrowserRouter([
       { path: 'projects', Component: Projects },
       { path: 'art', Component: Art },
       { path: 'projects/:id', lazy: loadRoute(() => import(/* webpackChunkName: "project-detail" */ './pages/ProjectDetail')) },
-      { path: 'photos', Component: Photography },
+      // One route, so opening a photo doesn't rebuild the gallery behind it.
+      { path: 'photos/:post?/:slide?', Component: Photography },
       { path: 'photo-of-the-month', element: <Navigate to="/photos" replace /> },
       { path: 'contact', Component: Contact },
       { path: 'admin', lazy: loadRoute(() => import('./pages/Admin')) },

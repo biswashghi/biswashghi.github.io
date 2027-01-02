@@ -1,51 +1,23 @@
-/* Keep the paper and ink constant. Only accents change between sections. */
-.app {
-  --orange: #db522a;
-  --rust: #ac3d19;
-  --accent: var(--rust);
-  --spot: var(--orange);
-  --wash: #f9e6d9;
-  --major: var(--rust);
-}
-.app[data-section="projects"] {
-  --accent: #315d88;
-  --spot: #43749d;
-  --wash: #e4eef7;
-  --major: #284f77;
-}
-.app[data-section="photos"] {
-  --accent: var(--ink);
-  --major: var(--ink);
-  --wash: #e9ede7;
-  --spot: #65817a;
-}
-.app:is([data-section="resume"], [data-section="contact"]) {
-  --accent: #106362;
-  --spot: #298781;
-  --wash: #deede9;
-  --major: #115857;
-}
-
 .nav .nav__link.is-active { color: var(--accent); }
-.nav__link::after { height: 2px; background: var(--orange); }
+.nav__link::after { height: 2px; background: var(--accent); }
 .page__title::after, .intro-copy .overline::before {
   content: "";
   display: inline-block;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--accent);
 }
 .page__title::after { width: .13em; height: .13em; margin-left: .055em; }
 .intro-copy .overline::before { width: 8px; height: 8px; vertical-align: 1px; margin-right: 9px; }
-.intro-copy h1 span, .work-row .arrow, .back:hover, .next-link:hover { color: var(--rust); }
-.profile-link svg { color: var(--spot); }
+.intro-copy h1 span, .work-row .arrow, .back:hover, .next-link:hover { color: var(--accent); }
+.profile-link svg { color: var(--accent); }
 .rotate-controls button:nth-child(2) {
-  background-color: #e1eeea;
-  color: #105854;
+  background-color: var(--wash);
+  color: var(--accent);
   min-height: 35px;
   min-width: 35px;
   margin-inline: 4px;
 }
-.rotate-controls button:nth-child(2):hover { background-color: #cbe5dd; }
+.rotate-controls button:nth-child(2):hover { background-color: var(--fill); }
 @media (max-width: 720px), (pointer: coarse) {
   .rotate-controls button, .rotate-controls button:nth-child(2) {
     min-width: max(44px, 2.75rem);
@@ -56,17 +28,11 @@
   .rotate-controls button:nth-child(2) { border: .25rem solid transparent; background-clip: padding-box; }
 }
 .button:not(.button--ghost) {
-  background: var(--major);
-  border-color: var(--major);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .button:not(.button--ghost):hover { background: var(--ink); }
 
-.work-row { --tint: #e5ede6; --label: #2e5748; --accent: var(--label); }
-.work-row[data-category="Game"] { --tint: #fff0b8; --label: #805100; }
-.work-row[data-category="Tool"] { --tint: #d9eeea; --label: #145953; }
-.work-row[data-category="Platform"] { --tint: #e4e9f9; --label: #394e86; }
-.work-row[data-category="Writing"] { --tint: #f9e6d9; --label: #963916; }
-.work-row[data-category="Art"] { --tint: #eee6f2; --label: #714a82; }
 .work-category {
   white-space: nowrap;
   background: var(--tint);
@@ -79,18 +45,18 @@
 }
 .work-row:is(:hover, :focus-visible) .arrow { color: var(--label); }
 .work-row:is(:hover, :focus-visible) .work-title { text-decoration: underline 1px; text-underline-offset: .18em; }
-.project-highlights li::marker, .resume-dot { color: var(--orange); }
-.project-tag { background: #e9eeea; color: #37554d; }
+.project-highlights li::marker, .resume-dot { color: var(--accent); }
+.project-tag { background: var(--fill); color: var(--muted); }
 
-.viewer-controls button:hover { background: var(--major); }
+.viewer-controls button:hover { background: var(--accent); }
 .blog-card__meta time { font-weight: 600; }
 .blog-card__link:hover .blog-card__title, .prose a:not(.places-map a) {
-  text-decoration: underline var(--spot) 1.5px;
+  text-decoration: underline var(--accent) 1.5px;
   text-underline-offset: .18em;
 }
 .contact-item__k, .contact-page h2, .post__back { color: var(--accent); }
 .field__input:focus { background: color-mix(in srgb, var(--wash) 60%, white); }
-.resume-block .resume-h { color: var(--major); }
+.resume-block .resume-h { color: var(--accent); }
 .prose h2::before {
   content: "";
   display: inline-block;
@@ -98,7 +64,7 @@
   height: 3px;
   margin-right: 10px;
   vertical-align: middle;
-  background: var(--spot);
+  background: var(--accent);
 }
 
 @media (width < 39rem) {

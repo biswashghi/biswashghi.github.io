@@ -28,6 +28,19 @@ function groupPhotos(items) {
   })));
 }
 
+// Each photo has its own link, such as /photos/DhpOdiJO3Pg, or /photos/DhneWgiFs0_/2
+// for the second in a post. These must match writePhotoPages in scripts/page-previews.cjs.
+export const photoPath = (post, slide = 1) => `/photos/${post}${Number(slide) > 1 ? `/${Number(slide)}` : ''}`;
+
+function withPaths(items) {
+  const slides = new Map();
+  return items.map(photo => {
+    const post = new URL(photo.href).pathname.split('/')[2];
+    slides.set(post, (slides.get(post) || 0) + 1);
+    return { ...photo, path: photoPath(post, slides.get(post)) };
+  });
+}
+
 // Both directions land on the cover, even when leaving a middle slide.
 export function adjacentPost(photos, index, direction) {
   const current = photos[index];
@@ -53,7 +66,7 @@ function loadFeed() {
   pendingFeed = fetch('/assets/instagram.json', { signal: controller.signal, cache: 'no-cache' })
     .then(response => response.ok ? response.json() : [])
     .then(data => {
-      const items = Array.isArray(data) ? data.filter(validPhoto).map(withPreviews) : [];
+      const items = Array.isArray(data) ? withPaths(data.filter(validPhoto).map(withPreviews)) : [];
       if (items.length) cachedFeed = { items, expires: Date.now() + 5 * 60 * 1000 };
       return items;
     })

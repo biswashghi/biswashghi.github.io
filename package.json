@@ -11,7 +11,7 @@
     "prebuild": "npm run optimize:images && npm run generate:resume-pdf",
     "build": "webpack --mode production --config webpack.config.mjs",
     "postbuild": "node scripts/postbuild.cjs",
-    "test": "jest --runInBand && npm run test:pdf && node --test scripts/instagram.test.cjs",
+    "test": "jest --runInBand && npm run test:pdf && node --test scripts/instagram.test.cjs scripts/page-previews.test.cjs scripts/share-card.test.cjs scripts/theme.test.cjs",
     "test:pdf": "node --test scripts/generate-resume-pdf.test.cjs"
   },
   "keywords": [
@@ -46,6 +46,7 @@
     "babel-loader": "^8.4.1",
     "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^7.1.4",
+    "fontkit": "^2.0.4",
     "html-webpack-plugin": "^5.6.6",
     "jest": "^30.3.0",
     "pdfkit": "^0.19.1",

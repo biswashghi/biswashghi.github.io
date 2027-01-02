@@ -6,9 +6,9 @@
   gap: 8px;
   padding: 10px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(12, 47, 58, 0.22);
-  background: linear-gradient(135deg, rgba(12, 47, 58, 0.92), rgba(12, 47, 58, 0.82));
-  color: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  background: var(--ink);
+  color: var(--paper);
   font-weight: 600;
   cursor: pointer;
   transition: transform 160ms ease, filter 160ms ease;
@@ -19,9 +19,9 @@
 }
 
 .button--ghost {
-  background: rgba(255, 255, 255, 0.55);
-  color: rgba(12, 47, 58, 0.92);
-  border-color: rgba(12, 47, 58, 0.18);
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--border);
 }
 
 .button--small {
@@ -38,9 +38,9 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 14px;
-  background: rgba(42, 168, 162, 0.12);
-  border: 1px solid rgba(42, 168, 162, 0.22);
-  color: rgba(12, 47, 58, 0.92);
+  background: var(--green-wash);
+  border: 1px solid var(--green);
+  color: var(--ink);
 }
 
 .form__hint {
@@ -55,7 +55,7 @@
 
 .field__label {
   font-weight: 600;
-  color: rgba(17, 32, 39, 0.86);
+  color: var(--ink);
 }
 
 .field__input {
@@ -64,16 +64,16 @@
   width: 100%;
   padding: 10px 12px;
   border-radius: 14px;
-  border: 1px solid rgba(17, 32, 39, 0.14);
-  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--border);
+  background: var(--paper);
   color: var(--ink);
   transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
 }
 
 .field__input:focus {
-  border-color: rgba(42, 168, 162, 0.45);
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 0 0 4px rgba(42, 168, 162, 0.12);
+  border-color: var(--accent);
+  background: var(--paper);
+  box-shadow: 0 0 0 4px var(--wash);
 }
 
 .field__input--textarea {
@@ -94,7 +94,7 @@
 }
 
 .blog-post-content {
-  color: rgba(17, 32, 39, 0.84);
+  color: var(--ink);
 }
 
 @media (min-width: 901px) {
@@ -139,9 +139,9 @@
   align-items: center;
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(12, 47, 58, 0.08);
-  border: 1px solid rgba(12, 47, 58, 0.1);
-  color: rgba(12, 47, 58, 0.84);
+  background: var(--fill);
+  border: 1px solid var(--border);
+  color: var(--ink);
   font-size: 0.9rem;
 }
 
@@ -173,7 +173,7 @@
 
 .resume-head {
   padding: 0 0 12px;
-  border-bottom: 1px solid rgba(17, 32, 39, 0.10);
+  border-bottom: 1px solid var(--border);
   margin-bottom: 14px;
 }
 
@@ -199,7 +199,7 @@
 
 .resume-link {
   text-decoration: underline;
-  text-decoration-color: rgba(12, 47, 58, 0.28);
+  text-decoration-color: color-mix(in srgb, var(--ink) 28%, transparent);
   text-underline-offset: 3px;
 }
 
@@ -214,13 +214,13 @@
 
 .resume-p {
   margin: 0;
-  color: rgba(17, 32, 39, 0.84);
+  color: var(--ink);
 }
 
 .resume-item {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px dashed rgba(17, 32, 39, 0.14);
+  border-top: 1px dashed var(--border);
 }
 
 .resume-item:first-of-type {
@@ -251,7 +251,7 @@
 .resume-list {
   margin: 10px 0 0;
   padding-left: 18px;
-  color: rgba(17, 32, 39, 0.84);
+  color: var(--ink);
 }
 
 .resume-list li {
@@ -267,15 +267,15 @@
 .resume-chipset {
   padding: 12px;
   border-radius: 14px;
-  border: 1px solid rgba(17, 32, 39, 0.10);
-  background: rgba(255, 255, 255, 0.60);
+  border: 1px solid var(--border);
+  background: var(--paper);
 }
 
 .resume-k {
   margin: 0 0 6px;
   font-weight: 700;
   font-size: 0.92rem;
-  color: rgba(12, 47, 58, 0.86);
+  color: var(--ink);
   text-transform: uppercase;
   letter-spacing: 0.10em;
 }
@@ -290,7 +290,7 @@
 
 .resume-v {
   margin: 0;
-  color: rgba(17, 32, 39, 0.84);
+  color: var(--ink);
 }
 
 .contact-list {
@@ -303,21 +303,21 @@
   gap: 4px;
   padding: 12px;
   border-radius: 14px;
-  border: 1px solid rgba(17, 32, 39, 0.10);
-  background: rgba(255, 255, 255, 0.60);
+  border: 1px solid var(--border);
+  background: var(--paper);
   transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
 }
 
 .contact-item__k {
   font-weight: 700;
   font-size: 0.92rem;
-  color: rgba(12, 47, 58, 0.86);
+  color: var(--ink);
   text-transform: uppercase;
   letter-spacing: 0.10em;
 }
 
 .contact-item__v {
-  color: rgba(17, 32, 39, 0.84);
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 
