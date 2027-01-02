@@ -118,6 +118,13 @@ summary{cursor:pointer;font-weight:600;color:var(--rust);padding:16px 0;min-heig
 .app[data-section=photos],.app [data-s=photos]{--accent:#2f7a37;--wash:#e6f0e2}
 .app[data-section=blog],.app [data-s=blog]{--accent:#b52f69;--wash:#f9e4ea}
 .app[data-section=art],.app [data-s=art]{--accent:#8047a3;--wash:#eee6f2}
+.dark{--bg:#101a17;--ink:#edf1e9;--muted:#a5b5ae;--border:#30423c;background:var(--bg);color:var(--ink);border:0}
+.dark .body p{color:var(--muted)}
+.app.dark .stop::after{background:#f0875f}
+.dark .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.dark .swatch{width:100%;min-height:84px}
+.zero{display:flex;align-items:center;gap:.05em;font:500 4.4rem/1 var(--serif)}
+.zero i{position:relative;top:-.13em;width:.5em;height:.5em;border-radius:50%;background:var(--rust)}
 .app header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 28px;padding:18px clamp(18px,3vw,36px)}
 .app nav{display:flex;flex-wrap:wrap;gap:0 clamp(14px,1.8vw,26px)}
 .app nav button{background:none;border:0;min-height:44px;padding:10px 4px;font-weight:600;font-size:.96rem;position:relative}
@@ -281,7 +288,7 @@ footer{padding:36px var(--gut) 56px;color:var(--muted);font-size:.95rem}
 
 <section id="colour">
   <h2>Paper, ink and one orange</h2>
-  <p>Paper and ink do nearly all the work and never change. Orange is the logo’s own colour, and it stays small so it always means something. Select a colour to copy it.</p>
+  <p>Paper and ink do nearly all the work and are the same on every page. Orange is the logo’s own colour, and it stays small so it always means something. Select a colour to copy it.</p>
   <div class="field" id="field"></div>
 
   <div class="pair sub">
@@ -299,6 +306,13 @@ footer{padding:36px var(--gut) 56px;color:var(--muted);font-size:.95rem}
 
   <div class="sub"><h2>A dot for each shared link</h2><p>On the site, the logo’s dot is always orange. On a shared link it takes the same colour as its page, so you can tell a post from a project before reading the title. Home, Résumé and Contact links keep it orange. Select one to copy its SVG.</p>
   <div class="tiles" id="tiles"></div></div>
+
+  <div class="sub"><h2>The same colours after dark</h2><p>The site follows each visitor’s own light or dark setting. In the dark, paper and ink swap places and every colour gets lighter, so small text still clears 4.5 to 1. The logo’s dot doesn’t change, and neither do photos. Shared links are always light, because they can’t tell which setting the reader uses.</p>
+  <div class="app dark">
+    <header><div class="lock"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M7 21H58M7 48H38M7 75H30.75A30 30 0 0 0 54.75 63L72 40" fill="none" stroke="#edf1e9" stroke-width="10"/><circle cx="87" cy="20" r="10" fill="#db522a"/></svg><span>Biswash Ghimire</span></div></header>
+    <div class="body"><div class="title stop">Good evening</div><p>Supporting text stays softer than the title.</p></div>
+    <div class="set" id="dark"></div><div class="set" id="darkhues"></div>
+  </div></div>
 
   <div class="sub"><h2>Labels for kinds of work</h2><p>Each kind borrows one of the page colours, on its own pale wash. All of them clear 4.5 to 1.</p>
   <div id="rows" style="margin-top:clamp(28px,4vw,48px)"></div></div>
@@ -324,6 +338,7 @@ footer{padding:36px var(--gut) 56px;color:var(--muted);font-size:.95rem}
     <div><div class="ph">The first week</div><small>Headings inside a post start with a short bar, 20 by 3 pixels. It takes the section’s colour.</small></div>
     <div><div>Phone <span class="dot">•</span> Email <span class="dot">•</span> LinkedIn</div><small>On the résumé page, rust dots separate the contact details.</small></div>
     <div><div class="bar">A Month in NYC, Day by Day</div><small>While you read a post, a bar fills along the bottom of the header.</small></div>
+    <div><div class="zero" role="img" aria-label="404">4<i></i>4</div><small>When a page is missing, the dot stands in for the zero.</small></div>
   </div>
   <div class="two sub" style="align-items:start">
     <div><h3>Corners</h3><dl class="specs" style="margin-top:14px"><div><dt>5</dt><dd>labels</dd></div><div><dt>10</dt><dd>the homepage photo</dd></div><div><dt>14</dt><dd>project thumbnails</dd></div><div><dt>Full</dt><dd>buttons</dd></div></dl></div>
@@ -474,6 +489,8 @@ function section(id){
  document.querySelectorAll('#menu button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===id));
  $('#hues').innerHTML=sw([h[2],h[0],'#fffefa','Dots, lines, links and buttons'])+sw([h[2]+' wash',h[1],'#163c33','Soft fills']);
 }
+$('#dark').innerHTML=[['Paper','#101a17'],['Raised','#17231f'],['Line','#30423c'],['Muted','#a5b5ae'],['Ink','#edf1e9']].map(([n,h],i)=>sw([n,h,i<3?'#edf1e9':'#101a17'])).join('');
+$('#darkhues').innerHTML=[['Rust','#f0875f','#3a2018'],['Blue','#7db4ee','#182c42'],['Green','#7fc788','#1a3220'],['Pink','#f08bb4','#3c1c2a'],['Purple','#c79be3','#2f2139'],['Teal','#62c4bd','#143230'],['Gold','#dfb04f','#352a12']].map(([n,h,w])=>`<div>${sw([n,h,'#101a17'])}${sw(['Wash',w,h])}</div>`).join('');
 $('#menu').onclick=e=>{const b=e.target.closest('button');if(b)section(b.dataset.s)};
 section('projects');
 document.addEventListener('click',e=>{const b=e.target.closest('.swatch');if(b)copy(b.dataset.h,b.dataset.h)});

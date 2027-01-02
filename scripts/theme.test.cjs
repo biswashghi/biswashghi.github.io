@@ -9,6 +9,9 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const luminance = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
   .map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
   .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+// Everything after this line in theme.css is the dark version of the same names.
+const [light, dark] = read('src/assets/css/theme.css').split(/^@media \(prefers-color-scheme: dark\)[\s\S]*?:root \{/m)
+  .map(part => Object.fromEntries([...part.matchAll(/--([\w-]+): (#\w+);/g)].map(([, name, hex]) => [name, hex])));
 const contrast = (a, b) => {
   const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y);
   return (light + 0.05) / (dark + 0.05);
@@ -34,17 +37,29 @@ test('pages that hold work have their own colour, and so do their shared links',
   assert.match(theme, /:root, \[data-section\] \{ --accent: var\(--rust\)/);
 });
 
-test('every hue is readable as small text', () => {
+test('every colour has a dark version', () => {
+  assert.deepEqual(Object.keys(dark), Object.keys(light));
+  for (const name of Object.keys(light)) assert.equal(color(name), light[name], `cards use the light ${name}`);
+});
+
+test('text is readable in light and dark', () => {
   for (const hue of ['rust', 'blue', 'green', 'pink', 'purple', 'teal', 'gold']) {
-    for (const behind of ['bg', 'paper', `${hue}-wash`]) assert.ok(contrast(color(hue), color(behind)) >= 4.5, `${hue} on ${behind}`);
+    for (const behind of ['bg', 'paper', `${hue}-wash`]) readable(hue, behind);
+  }
+  for (const text of ['ink', 'muted']) for (const behind of ['bg', 'paper', 'fill']) readable(text, behind);
+  function readable(text, behind) {
+    for (const colors of [light, dark]) assert.ok(contrast(colors[text], colors[behind]) >= 4.5, `${colors[text]} on ${colors[behind]}`);
   }
 });
 
 test('files outside the stylesheet match it', () => {
-  assert.ok(read('public/index.html').includes(`name="theme-color" content="${color('ink')}"`));
-  assert.ok(read('public/ahead.svg').includes(color('ink')));
+  const page = read('public/index.html');
+  assert.ok(page.includes('name="color-scheme" content="light dark"'));
+  assert.ok(page.includes(`name="theme-color" content="${light.ink}" media="(prefers-color-scheme: light)"`));
+  assert.ok(page.includes(`name="theme-color" content="${dark.bg}" media="(prefers-color-scheme: dark)"`));
+  for (const colors of [light, dark]) assert.ok(read('public/ahead.svg').includes(`color${colors === light ? '="' : ': '}${colors.ink}`));
   const study = read('design/design-study.html');
-  for (const [, name] of read('src/assets/css/theme.css').matchAll(/--([\w-]+): #/g)) {
-    if (!['fill', 'night'].includes(name)) assert.ok(study.includes(color(name)), `${name} is missing from the design study`);
+  for (const name of Object.keys(light).filter(name => !['fill', 'night'].includes(name))) {
+    for (const colors of [light, dark]) assert.ok(study.includes(colors[name]), `${name} ${colors[name]} is missing from the design study`);
   }
 });

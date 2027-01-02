@@ -6,6 +6,7 @@ import { mdxComponents } from '../components/Blog/mdxComponents';
 import PostBody from '../components/Blog/PostBody';
 import { formatIsoDate } from '../blog/date';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import NotFound, { NOT_FOUND } from './NotFound';
 
 const formatDate = (iso) => {
   return formatIsoDate(iso, { year: 'numeric', month: 'long', day: '2-digit' });
@@ -13,7 +14,7 @@ const formatDate = (iso) => {
 
 const BlogPostPage = () => {
   const post = useLoaderData();
-  useDocumentTitle(post ? post.title : 'Post Not Found');
+  useDocumentTitle(post ? post.title : NOT_FOUND);
 
   const article = useRef(null);
 
@@ -53,19 +54,7 @@ const BlogPostPage = () => {
     };
   }, [post]);
 
-  if (!post) {
-    return (
-      <div className="page">
-        <header className="page__header">
-          <h1 className="page__title">Post not found</h1>
-          <p className="page__lede">That blog post does not exist.</p>
-        </header>
-        <Link className="button" to="/blog">
-          Back to writing
-        </Link>
-      </div>
-    );
-  }
+  if (!post) return <NotFound />;
 
   return (
     <article className="post" data-layout={post.layout} ref={article}>

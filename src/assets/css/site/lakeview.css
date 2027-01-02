@@ -53,7 +53,7 @@ html { scroll-padding-top: 100px; scrollbar-gutter: stable; }
 .page__lede { margin-top: 10px; color: var(--muted); font-size: 1.09rem; text-wrap: pretty; }
 .button { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); font-weight: 600; }
 .button--ghost { background: transparent; color: var(--ink); border-color: var(--border); }
-.button:hover { background: var(--ink); color: white; }
+.button:hover { background: var(--ink); color: var(--paper); }
 .text-link, .back, .next-link, .profile-link {
   display: inline-flex; align-items: center; gap: 10px;
   color: var(--accent); font-weight: 600; min-height: 40px;
@@ -67,6 +67,22 @@ html { scroll-padding-top: 100px; scrollbar-gutter: stable; }
 .overline {
   margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .09em;
   color: var(--accent); text-transform: uppercase;
+}
+
+/* Page not found. The zero is the dot from the logo. */
+.not-found { padding-block: var(--page-top); }
+.not-found__code {
+  display: flex; align-items: center; gap: .05em; margin: 0 0 0 -.03em;
+  font: 500 clamp(8rem, 30vw, 17rem)/1 var(--serif); letter-spacing: -.02em;
+}
+/* Raised to sit level with the numbers. */
+.not-found__code span { position: relative; top: -.13em; width: .5em; height: .5em; border-radius: 50%; background: var(--accent); }
+.not-found h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.not-found p:not(.not-found__code) { margin: 8px 0 24px; color: var(--muted); font-size: 1.09rem; }
+.not-found p a { color: var(--accent); font-weight: 600; text-decoration: underline 1.5px; text-underline-offset: .18em; }
+@media (prefers-reduced-motion: no-preference) {
+  .not-found__code span { animation: dropIn 700ms var(--ease); }
+  @keyframes dropIn { from { transform: translateY(-60%) scale(.4); opacity: 0; } }
 }
 
 /* Home */

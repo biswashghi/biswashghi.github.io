@@ -120,7 +120,7 @@
 
 .blog-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 22px 48px color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: 0 22px 48px color-mix(in srgb, var(--night) 14%, transparent);
   background: var(--paper);
   border-color: var(--border);
 }
@@ -441,6 +441,20 @@
   margin-left: 0;
 }
 
+.places-map .leaflet-tile-pane { filter: var(--map-tiles); }
+.places-map :is(.leaflet-bar a, .leaflet-popup-content-wrapper, .leaflet-popup-tip) {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--border);
+}
+.places-map .leaflet-bar a:is(:hover, :focus) { background: var(--fill); }
+.places-map .leaflet-bar a.leaflet-disabled { background: var(--fill); color: var(--muted); }
+.places-map .leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+  color: var(--muted);
+}
+.places-map .leaflet-container .leaflet-control-attribution a { color: var(--ink); }
+
 /* Leaflet's popup inherits the site font; keep it tight. */
 .places-map .leaflet-popup-content {
   font-size: 0.9rem;
@@ -733,7 +747,7 @@
 
 .tile:hover {
   transform: translateY(-3px);
-  box-shadow: 0 22px 48px color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: 0 22px 48px color-mix(in srgb, var(--night) 14%, transparent);
   background: var(--paper);
   border-color: var(--border);
 }

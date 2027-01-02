@@ -48,14 +48,14 @@
 .project-highlights li::marker, .resume-dot { color: var(--accent); }
 .project-tag { background: var(--fill); color: var(--muted); }
 
-.viewer-controls button:hover { background: var(--accent); }
+.viewer-controls button:hover { background: var(--accent); color: var(--paper); }
 .blog-card__meta time { font-weight: 600; }
 .blog-card__link:hover .blog-card__title, .prose a:not(.places-map a) {
   text-decoration: underline var(--accent) 1.5px;
   text-underline-offset: .18em;
 }
 .contact-item__k, .contact-page h2, .post__back { color: var(--accent); }
-.field__input:focus { background: color-mix(in srgb, var(--wash) 60%, white); }
+.field__input:focus { background: color-mix(in srgb, var(--wash) 60%, var(--paper)); }
 .resume-block .resume-h { color: var(--accent); }
 .prose h2::before {
   content: "";
